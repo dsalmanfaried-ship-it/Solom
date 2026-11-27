@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a2a22"><link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="المؤمن القوي"><meta name="description" content="جيم صوتي بالمصري مع متابعة الاستمرارية وتسجيل الأوزان والعدّات"><title>المؤمن القوي – جيم صوتي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a2a22;--bg2:#14503f;--gold:#e9b949;--t:#f3efe2;--card:#ffffff12;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 6l6 20 20 6-20 6-6 20-6-20-20-6 20-6z' fill='none' stroke='%23e9b949' stroke-opacity='.09'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{overscroll-behavior:none}body{-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;user-select:text}
+.sw{display:flex;gap:10px;align-items:center;padding:6px 0;text-align:start}.sw input{width:auto}
+#net{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#07201aee;border:1px solid #e9b94966;border-radius:20px;padding:4px 14px;font-size:.8rem;z-index:20}
+#upd{position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:50%;margin-left:-110px;width:220px;z-index:20}
+body{min-height:100dvh;background:var(--pat),radial-gradient(circle at 50% 15%,var(--bg2),var(--bg) 75%);background-attachment:fixed;color:var(--t);font-family:Cairo,'Segoe UI',Tahoma,sans-serif;padding:max(12px,env(safe-area-inset-top)) 14px 100px;overflow-x:hidden}
+header{display:flex;justify-content:space-between;align-items:center;max-width:480px;margin:0 auto 10px}
+header small{opacity:.75}h1{font-size:1.7rem;font-weight:800;line-height:1.2;cursor:pointer}
+.flame{background:var(--card);border:1px solid #e9b94966;border-radius:30px;padding:6px 14px;font-size:1.3rem}.flame b{color:var(--gold);margin-inline-start:6px}
+.tab{animation:rise .4s;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.card{width:100%;background:var(--card);border:1px solid #ffffff1f;border-radius:22px;padding:14px;backdrop-filter:blur(6px);animation:rise .7s}
+.card h2{font-size:1.1rem;margin-bottom:8px;color:var(--gold)}
+.hadith b{display:block;color:var(--gold);font-size:1.05rem;line-height:1.9}.hadith small{opacity:.65}
+.bar{height:9px;border-radius:9px;background:#ffffff1f;margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f6d36b,#e0a526);transition:width .8s}
+#goal{cursor:pointer}#gn{opacity:.85}
+.stage{position:relative;width:min(70vw,280px);aspect-ratio:1;display:grid;place-items:center;margin:6px 0}
+.stage svg{position:absolute;inset:0;transform:rotate(-90deg)}
+circle{fill:none;stroke-width:5}.bg{stroke:#ffffff1c}.fg{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .5s;filter:drop-shadow(0 0 4px #e9b949)}
+.live::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--gold);animation:ring 1.6s infinite}
+.mid{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+#ic{font-size:2.6rem}.live #ic{animation:bob 1s infinite}.live #ic.m0{animation:push 1s infinite}.live #ic.m1{animation:squat 1.2s infinite}.live #ic.m2{animation:jack .8s infinite}.live #ic.m3{animation:crunch 1s infinite}.live #ic.m4{animation:plank .5s infinite}
+.stage{cursor:pointer;user-select:none}.rp{position:absolute;inset:8%;border-radius:50%;border:3px solid var(--gold);animation:rp .7s ease-out forwards;pointer-events:none}
+#fl{position:fixed;left:0;right:0;top:36%;font-size:1.9rem;font-weight:800;color:var(--gold);text-shadow:0 2px 14px #000a;pointer-events:none;opacity:0;text-align:center;z-index:8}#fl.go{animation:flt 1.6s ease-out}
+.flame{animation:glow 2s infinite alternate}
+@keyframes push{50%{transform:translateY(14px) scaleY(.85)}}@keyframes squat{50%{transform:translateY(12px) scale(1.1,.8)}}@keyframes jack{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-14px) rotate(8deg)}}@keyframes crunch{50%{transform:rotate(-25deg) translateY(4px)}}@keyframes plank{50%{transform:translateX(3px)}}
+@keyframes rp{to{transform:scale(1.35);opacity:0}}@keyframes flt{0%{opacity:0;transform:translateY(20px) scale(.8)}20%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-50px)}}@keyframes glow{to{box-shadow:0 0 18px #e9b94977}}
+#num{font-size:5rem;font-weight:800;color:var(--gold)}#name{font-size:1.3rem;font-weight:800}
+#say{min-height:3.4em;font-size:1.05rem;line-height:1.7}#heard{font-size:.8rem;opacity:.6;min-height:1.2em}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+button{font:inherit;color:var(--t);background:#ffffff1a;border:1px solid #ffffff30;border-radius:30px;padding:9px 16px;cursor:pointer;position:relative;overflow:hidden;min-height:44px;touch-action:manipulation;user-select:none;transition:transform .12s}button:active{transform:scale(.93)}.rpl{position:absolute;border-radius:50%;background:#fff5;transform:translate(-50%,-50%) scale(0);animation:rpl .6s ease-out forwards;pointer-events:none}@keyframes rpl{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+button.on,.lv.act{background:var(--gold);color:#12332a;border-color:var(--gold);font-weight:800}
+.gold,#main{background:linear-gradient(135deg,#f6d36b,#e0a526);color:#12332a;font-weight:800;border:0}
+#main{font-size:1.5rem;padding:15px 48px;box-shadow:0 8px 30px #e9b94955}#main:active{transform:scale(.95)}
+input{font:inherit;color:var(--t);background:#ffffff14;border:1px solid #ffffff30;border-radius:14px;padding:10px;width:100%}
+label{flex:1;min-width:120px;text-align:start;font-size:.85rem;opacity:.9}
+.ent{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff14;text-align:start}
+.ent em{opacity:.6;font-size:.8rem;font-style:normal}.ent button{padding:2px 12px;min-height:38px;min-width:38px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.tiles div{background:var(--card);border-radius:18px;padding:12px}.tiles b{display:block;font-size:2rem;color:var(--gold)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal i{aspect-ratio:1;border-radius:10px;background:#ffffff14;display:grid;place-items:center;font-style:normal;font-size:.8rem}
+.cal i.on{background:var(--gold);color:#12332a;font-weight:800}
+nav{position:fixed;inset:auto 0 0 0;display:flex;background:#07201aee;backdrop-filter:blur(10px);border-top:1px solid #e9b94944;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;border-radius:0;background:none;padding:10px;font-size:.85rem}nav button.act{color:var(--gold);font-weight:800}
+nav span{display:block;font-size:1.3rem}
+.cf{position:fixed;top:-14px;width:9px;height:14px;animation:fall 3s linear forwards;z-index:9}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes pop{50%{transform:scale(1.35)}}.p{animation:pop .35s}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes ring{from{transform:scale(.92);opacity:.8}to{transform:scale(1.14);opacity:0}}
+@keyframes fall{to{transform:translate(var(--x),108vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header><div><small id="gr"></small><h1 id="nm"></h1></div><div class="flame">🔥<b id="st">0</b></div></header>
+<section class="tab" id="t0">
+<button class="gold" id="inst" hidden>📲 نزّل التطبيق على موبايلك</button>
+<div class="card hadith"><b>«المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كل خير»</b><small>رواه مسلم</small></div>
+<div class="card" id="goal"><div id="gt"></div><div class="bar"><i id="gb"></i></div><small id="gn"></small></div>
+<div class="stage" id="stage"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="45"/><circle class="fg" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="283"/></svg>
+<div class="mid"><div id="ic">🏋️</div><div id="num">0</div><div id="name">جاهز؟</div></div></div>
+<div id="say"></div><div id="heard"></div>
+<button id="main">ابدأ التمرين</button>
+<div class="row"><button id="sk">⏭ التالي</button><button id="mic">🎤 أوامر صوتية</button><button id="en">⏹ إنهاء</button></div>
+<div class="row"><button class="lv" data-l="سهل">سهل</button><button class="lv act" data-l="متوسط">متوسط</button><button class="lv" data-l="قوي">قوي</button></div>
+<div class="card" id="mus"><h2>🎵 موسيقى التمرين</h2>
+<div class="row"><button class="gold" id="mpick">➕ اختار أغاني</button><button id="mp">▶</button><button id="mn">⏭</button></div>
+<input id="mf" type="file" accept="audio/*" multiple hidden>
+<input id="mv" type="range" min="0" max="1" step=".05" style="margin:10px 0">
+<label style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input id="ma" type="checkbox" style="width:auto">تشغيل تلقائي مع التمرين</label>
+<div id="ml"></div><small>الصوت بيقل لوحده لما المدرب يتكلم</small></div>
+</section>
+<section class="tab" id="t1" hidden>
+<div class="card"><h2>سجّل تمرينك</h2>
+<input id="lx" list="exl" placeholder="اسم التمرين (بنش، ديدلفت، ضغط...)"><datalist id="exl"></datalist>
+<div class="row" style="margin:8px 0"><label>الوزن (كجم)<input id="lw" type="number" inputmode="decimal"></label><label>العدّات<input id="lr" type="number" inputmode="numeric"></label></div>
+<button class="gold" id="ls">حفظ</button><p><small>أو قول: «سجل بنش 40 كيلو 10 عدات»</small></p></div>
+<div class="card"><h2>وزن جسمك</h2><div class="row"><input id="bw" type="number" inputmode="decimal" placeholder="كجم" style="flex:1"><button class="gold" id="bs">حفظ</button></div><p id="bi" style="margin-top:8px"></p></div>
+<div class="card"><h2>آخر التسجيلات</h2><div id="ll"></div></div>
+</section>
+<section class="tab" id="t2" hidden>
+<div class="tiles" id="tl"></div>
+<div class="card"><h2>آخر 28 يوم</h2><div class="cal" id="cal"></div></div>
+<div class="card"><h2>أرقامك القياسية</h2><div id="pr"></div></div>
+<div class="card"><h2>منحنى وزن الجسم</h2><div id="sp"></div></div>
+</section>
+<section class="tab" id="t3" hidden>
+<div class="card"><h2>⚙️ الإعدادات</h2>
+<label class="sw"><input id="cfx" type="checkbox">أصوات النقر والتنبيه</label>
+<label class="sw"><input id="cvb" type="checkbox">الاهتزاز</label>
+<label style="display:block">سرعة صوت المدرب<input id="crt" type="range" min=".7" max="1.3" step=".1"></label>
+<button id="ctv" style="margin-top:10px">🔊 جرّب صوت المدرب</button></div>
+<div class="card"><h2>💾 بياناتك</h2><p><small>بياناتك محفوظة على موبايلك بس، خد نسخة احتياطية كل فترة (الأغاني مش داخلة فيها).</small></p>
+<div class="row" style="margin-top:8px"><button class="gold" id="cex">تصدير نسخة</button><button id="cim">استيراد</button><button id="crs">مسح الكل</button></div>
+<input id="cimf" type="file" accept="application/json,.json" hidden></div>
+<div class="card"><small>التطبيق بيشتغل أوفلاين بعد أول فتح بالإنترنت. أوامر المايك بس هي اللي محتاجة إنترنت.</small></div>
+</section>
+<div id="net" hidden>📴 شغال أوفلاين</div>
+<button class="gold" id="upd" hidden>🔄 نسخة جديدة، اضغط للتحديث</button>
+<div id="fl"></div><nav><button class="act"><span>🏋️</span>تمرين</button><button><span>📝</span>سجل</button><button><span>📈</span>تقدمي</button><button><span>⚙️</span>إعدادات</button></nav>
+<script>
+const $=s=>document.querySelector(s),R=a=>a[Math.random()*a.length|0],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const K='gymv2',G=Object.assign({days:[],log:[],bw:[],name:'سلمان',goal:4,pg:{},mAuto:1,mv:.5,rate:1,sfx:1,vb:1},JSON.parse(localStorage.getItem(K)||'{}'));
+if(!G.days.length)try{G.days=JSON.parse(localStorage.getItem('gymv1')).d||[]}catch(e){}
+const sv=()=>localStorage.setItem(K,JSON.stringify(G));
+const H='المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كل خير';
+const EX=[{n:'ضغط',i:'💪',r:10,t:'انزل بصدرك وضهرك مفرود'},{n:'سكوات',i:'🦵',r:15,t:'اقعد لورا كأنك هتقعد على كرسي'},{n:'جامب جاك',i:'🤸',r:20,t:'نط وافتح إيديك ورجليك'},{n:'كرنش بطن',i:'🔥',r:15,t:'شد بطنك وإنت طالع'},{n:'بلانك',i:'🧱',s:30,t:'ثبّت جسمك مستقيم زي الخشبة'}];
+const ALL=['بنش','ديدلفت','كتف','باي','تراي','سحب','رجل',...EX.map(e=>e.n)];
+$('#exl').innerHTML=ALL.map(x=>`<option value="${x}">`).join('');
+const NUM='صفر واحد اتنين تلاتة أربعة خمسة ستة سبعة تمانية تسعة عشرة حداشر اتناشر تلاتاشر أربعتاشر خمستاشر ستاشر سبعتاشر تمنتاشر تسعتاشر عشرين'.split(' ');
+const PH=()=>R(['شد حيلك يا '+G.name+'!','قوي يا وحش!','إنت أقوى من كده يا '+G.name,'ربنا يقويك!','فاضل شوية صغيرين!','المؤمن القوي يا بطل!','شغل نضيف، كمل!']);
+const DONE=()=>R(['برافو عليك يا '+G.name+'!','شغل عالي!','تمام أوي، ارتاح شوية','ما شاء الله، إيد قوية!']);
+const L={سهل:.6,متوسط:1,قوي:1.5},S={run:0,pause:0,skip:0,stop:0,lvl:'متوسط',sp:0,se:0};
+const syn=speechSynthesis;let V=null;
+const pick=()=>{const v=syn.getVoices();V=v.find(x=>/ar[-_]EG/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null};
+syn.onvoiceschanged=pick;pick();
+function say(t,show=1){return new Promise(r=>{if(show)$('#say').textContent=t;const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=G.rate||1;if(V)u.voice=V;S.sp++;clearTimeout(MT);au.volume=vol*.2;let d=0;const f=()=>{if(!d){d=1;S.sp--;S.se=Date.now();if(!S.sp){clearTimeout(MT);MT=setTimeout(()=>au.volume=vol,900)}clearTimeout(k);r()}};u.onend=f;u.onerror=f;const k=setTimeout(f,5000+t.length*120);syn.speak(u)})}
+const gate=async()=>{while(S.pause&&!S.stop)await sleep(200)},ok=()=>!S.stop&&!S.skip;
+function num(n){const e=$('#num');e.textContent=n;e.classList.remove('p');void e.offsetWidth;e.classList.add('p')}
+const prog=f=>{const g=$('.fg');g.style.strokeDashoffset=283*(1-f);g.style.stroke='hsl('+(45+f*75)+',85%,58%)'};
+function show(e){$('#ic').textContent=e.i;$('#ic').className='m'+EX.indexOf(e);$('#name').textContent=e.n;num(0);prog(0)}
+async function reps(n){for(let i=1;i<=n&&ok();i++){await gate();if(!ok())break;num(i);prog(i/n);rp();vib(15);await say(i<=20?NUM[i]:''+i,0);if(i==Math.ceil(n/2))await say(pf());else if(i==n-1&&n>3)await say('آخر واحدة قربت!');else await sleep(450)}}
+async function hold(s){for(let i=s;i>0&&ok();i--){await gate();if(!ok())break;num(i);prog(1-i/s);if(i==Math.ceil(s/2))await say(pf());else if(i<=3||i==10)await say(''+i,0);else await sleep(1000)}}
+async function rest(s,nx){await say('ارتاح وخد نفس عميق. الجاي '+nx.n);for(let i=s;i>0&&ok();i--){await gate();num(i);prog(i/s);await sleep(1000)}}
+async function start(){if(S.run)return;S.run=1;S.stop=S.skip=0;P(0);ui(1);wake();if(!micOn)mic(1);if(G.mAuto&&PL.length)mPlay();
+await say('بسم الله يا '+G.name+'. '+H);await say('يلا يا بطل، '+EX.length+' تمارين وربنا يقويك');
+const pl=plan(),m=L[S.lvl]*pl.m;await say(pl.msg);
+for(let k=0;k<EX.length&&!S.stop;k++){const e=EX[k];S.skip=0;show(e);const pg=G.pg[e.n]||0,n=Math.max(3,Math.round(((e.r||e.s)+pg)*m));
+await say(e.n+'، '+n+(e.r?' عدّة':' ثانية')+(pg?' زودناها عن آخر مرة':'')+'. '+e.t);await say('جاهز؟ تلاتة، اتنين، واحد، يلا!');
+if(e.r)await reps(n);else await hold(n);
+if(S.stop)break;
+if(!S.skip){G.log.push({d:D(),ex:e.n,w:0,r:n,u:e.s?' ث':''});G.pg[e.n]=Math.min(pg+(e.r?1:2),Math.round((e.r||e.s)*.8));sv();confetti(14);beep(880,.15);await say(DONE())}else{G.pg[e.n]=Math.max(0,pg-1);sv()}
+if(k<EX.length-1&&!S.stop){S.skip=0;await rest(15,EX[k+1])}}
+if(!S.stop)await finish();else await say('تمام يا '+G.name+'، نكمل بكرة بإذن الله');
+S.run=0;ui(0);au.pause()}
+async function finish(){if(!G.days.includes(D()))G.days.push(D());sv();draw();confetti();vib([60,40,60,40,150]);beep(784,.2);setTimeout(()=>beep(1047,.3),180);$('#ic').textContent='🏆';$('#ic').className='';$('#name').textContent='ما شاء الله!';
+const s=S2();await say('ما شاء الله يا '+G.name+'! أتممت تمرين النهارده. '+(s>1?'ده يوم رقم '+s+' ورا بعض، استمر ومتقطعش السلسلة! ':'بداية قوية، ارجع بكرة ونبدأ سلسلتك! ')+'وعملت '+wk()+' من '+G.goal+' تمارين الأسبوع ده.');await say('افتكر: '+H)}
+const DT=o=>{const d=new Date();d.setDate(d.getDate()-o);return d},D=(o=0)=>DT(o).toLocaleDateString('en-CA');
+const S2=()=>{const d=new Set(G.days);let c=0,i=d.has(D())?0:1;while(d.has(D(i))){c++;i++}return c};
+const best=()=>{let b=0,c=0,p=null;[...G.days].sort().forEach(x=>{c=p&&new Date(x)-new Date(p)==864e5?c+1:1;b=Math.max(b,c);p=x});return b};
+const wk=()=>[0,1,2,3,4,5,6].filter(o=>G.days.includes(D(o))).length;
+function draw(){const s=S2(),w=wk(),t=G.days.includes(D()),y=G.days.includes(D(1));
+$('#st').textContent=s;$('#gr').textContent=(new Date().getHours()<12?'صباح الخير':'مساء الخير')+' يا';$('#nm').textContent=G.name;
+$('#gt').textContent='🎯 هدفك '+G.goal+' تمارين في الأسبوع، عملت '+w;$('#gb').style.width=Math.min(100,w/G.goal*100)+'%';
+$('#gn').textContent=t?'✅ تمرنت النهارده يا '+G.name+'، ربنا يقويك':s>0&&y?'⚠️ سلسلتك '+s+' يوم، تمرّن النهارده عشان متقطعش':'ابدأ سلسلتك النهارده بتمرين'}
+function addLog(ex,w,r){const pm=Math.max(0,...G.log.filter(e=>e.ex==ex).map(e=>e.w));G.log.push({d:D(),ex,w,r});sv();renderLog();
+const pr=w>0&&pm>0&&w>pm;if(pr)confetti();say('اتحفظ: '+ex+' '+(w?w+' كيلو ':'')+r+' عدات'+(pr?'. زودت '+(w-pm)+' كيلو عن رقمك القديم يا '+G.name+'، مبروك!':''))}
+function addBW(w){G.bw.push({d:D(),w});sv();renderLog();say('اتحفظ وزنك '+w+' كيلو')}
+function del(i){G.log.splice(i,1);sv();renderLog();renderProg()}
+function renderLog(){$('#ll').innerHTML=G.log.map((e,i)=>({e,i})).slice(-8).reverse().map(({e,i})=>`<div class="ent"><b>${e.ex}</b><span>${e.w?e.w+' كجم × ':''}${e.r}${e.u||' عدّة'}</span><em>${e.d.slice(5)}</em><button onclick="del(${i})">×</button></div>`).join('')||'<small>لسه مفيش تسجيلات</small>';
+const b=G.bw,l=b[b.length-1];$('#bi').innerHTML=l?`آخر وزن: <b>${l.w}</b> كجم`+(b.length>1?` (الفرق من أول مرة: ${(l.w-b[0].w).toFixed(1)} كجم)`:''):'<small>سجّل وزنك النهارده</small>'}
+function renderProg(){const t=[[S2(),'سلسلتك الحالية'],[best(),'أطول سلسلة'],[G.days.length,'يوم تمرين'],[G.log.filter(e=>!e.u).reduce((a,e)=>a+e.r,0),'إجمالي العدّات']];
+$('#tl').innerHTML=t.map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
+$('#cal').innerHTML=[27,...Array(27).keys()].sort((a,b)=>b-a).map(o=>`<i class="${G.days.includes(D(o))?'on':''}">${DT(o).getDate()}</i>`).join('');
+const pr={};G.log.forEach(e=>{if(e.w>(pr[e.ex]||0))pr[e.ex]=e.w});
+$('#pr').innerHTML=Object.entries(pr).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>`<div class="ent"><b>${k}</b><span>🏅 ${v} كجم</span></div>`).join('')||'<small>سجّل أوزانك وهتظهر أرقامك القياسية هنا</small>';
+const a=G.bw.slice(-12);if(a.length<2){$('#sp').innerHTML='<small>سجّل وزنك مرتين على الأقل عشان يظهر المنحنى</small>';return}
+const v=a.map(x=>x.w),mn=Math.min(...v),r=Math.max(...v)-mn||1;
+$('#sp').innerHTML=`<svg viewBox="0 0 280 66"><polyline fill="none" stroke="#e9b949" stroke-width="3" stroke-linejoin="round" points="${v.map((y,i)=>i*280/(v.length-1)+','+(60-(y-mn)/r*52)).join(' ')}"/></svg><small>من ${v[0]} إلى ${v[v.length-1]} كجم</small>`}
+function tab(n){document.querySelectorAll('.tab').forEach((e,i)=>e.hidden=i!=n);document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('act',i==n));if(n==1)renderLog();if(n==2)renderProg()}
+function P(v){S.pause=v;if(v)syn.cancel();if(S.run)$('#main').textContent=v?'▶ كمّل':'⏸ إيقاف'}
+function ui(r){$('#stage').classList.toggle('live',!!r);$('#main').textContent=r?'⏸ إيقاف':'ابدأ التمرين'}
+async function wake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
+function confetti(n=50){for(let i=0;i<n;i++){const c=document.createElement('b');c.className='cf';c.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360},90%,60%);animation-delay:${Math.random()}s;--x:${Math.random()*60-30}vw`;document.body.append(c);setTimeout(()=>c.remove(),4200)}}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec,micOn=0;
+function mic(on){micOn=on;$('#mic').classList.toggle('on',!!on);if(!SR){micOn=0;$('#mic').classList.remove('on');say('الأوامر الصوتية محتاجة متصفح كروم');return}
+if(!on){rec&&rec.stop();return}
+rec=new SR();rec.lang='ar-EG';rec.continuous=true;rec.onresult=e=>cmd(e.results[e.results.length-1][0].transcript);
+rec.onerror=e=>{if(/network|not-allowed|service-not-allowed/.test(e.error)){micOn=0;$('#mic').classList.remove('on');$('#heard').textContent='🎤 الأوامر الصوتية محتاجة إنترنت وإذن المايك، استخدم الأزرار'}};rec.onend=()=>{if(micOn)try{rec.start()}catch(_){}};try{rec.start()}catch(_){}}
+const N=t=>t.replace(/[\u064B-\u065F]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+function cmd(t){if(!S.run&&(S.sp>0||Date.now()-S.se<1500))return;t=N(t);$('#heard').textContent='🎤 '+t;if(/موسيقي|اغاني|اغنيه/.test(t)){/وقف|اقفل|اطفي/.test(t)?au.pause():/تانيه|بعده|التاليه/.test(t)?playIdx(pi+1):mPlay();return}
+if(S.run){if(/وقف|استني|بوز/.test(t))P(1);else if(S.pause&&/كمل/.test(t))P(0);
+else if(/تخطي|عدي|اللي بعده/.test(t)){S.skip=1;P(0);syn.cancel()}
+else if(/خلصت|اقفل|كفايه|انهي/.test(t)){S.stop=1;P(0);syn.cancel()}return}
+if(/سجل/.test(t)){const n=nums(t);
+if(/وزني|وزن جسم/.test(t)&&n[0])return addBW(n[0]);
+const ex=ALL.find(e=>t.includes(N(e)));
+return ex&&n.length>=2?addLog(ex,n[0],n[1]):say('قول: سجل بنش 40 كيلو 10 عدات')}
+if(ask(t))return;if(/ابدا|يلا|بسم الله/.test(t))start();
+else if(/مستوي (سهل|متوسط|قوي)/.test(t))lvl(t.match(/سهل|متوسط|قوي/)[0]);
+else if(/حديث/.test(t))say(H);
+else if(/كام يوم|سلسله/.test(t))say('انت ماشي '+S2()+' يوم ورا بعض يا '+G.name)}
+const TIPS=['اشرب مياه قبل التمرين وبعده','النوم الكويس نص النتيجة','الاستمرار أهم من الشدة، حتى تمرين خفيف بيحسب','سخّن كويس قبل الأوزان التقيلة','المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف'];
+const W={واحد:1,اتنين:2,تلاته:3,اربعه:4,خمسه:5,سته:6,سبعه:7,تمانيه:8,تسعه:9,عشره:10,حداشر:11,اتناشر:12,عشرين:20,تلاتين:30,اربعين:40,خمسين:50,ستين:60,سبعين:70,تمانين:80,تسعين:90,ميه:100};
+function nums(t){const o=[];t.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).split(/\s+/).forEach(w=>{const v=/^\d+(\.\d+)?$/.test(w)?+w:W[w]??W[w.slice(1)];if(v==null)return;const p=o[o.length-1];if(p!=null&&((p<10&&v>=20&&v<100)||(p>=20&&p<100&&p%10==0&&v<10)))o[o.length-1]=p+v;else o.push(v)});return o}
+function plan(){const s=S2(),l=[...G.days].sort().pop(),gap=l?Math.round((new Date(D())-new Date(l))/864e5):0;let m=1,msg;
+if(!l)msg='ده أول تمرين ليك يا '+G.name+'، هنبدأ بهدوء';
+else if(gap>=3){m=.8;msg='وحشتني يا '+G.name+'، رجعت بعد '+gap+' أيام، هنبدأ أخف شوية ونرجع تدريجي'}
+else if(s>=6){m=.85;msg='سلسلتك '+s+' أيام، ممتاز! النهارده تمرين أخف عشان عضلاتك ترتاح وتكبر'}
+else if(s>=2)msg='سلسلة '+s+' أيام يا بطل، هنزود الحمل شوية';
+else msg=G.days.includes(D())?'إنت تمرنت النهارده أصلاً، ده نشاط زيادة ما شاء الله':'يلا نبدأ يوم جديد من السلسلة';
+return{m,msg}}
+function ask(t){const ex=ALL.find(e=>t.includes(N(e)));
+if(/ازاي|طريقه|اعمل/.test(t)&&ex){const e=EX.find(x=>x.n==ex);say(e?e.n+': '+e.t:'ركز على الفورم قبل الوزن يا '+G.name);return 1}
+if(/اعلي|رقم قياسي|اقصي/.test(t)&&ex){const m=Math.max(0,...G.log.filter(e=>e.ex==ex).map(e=>e.w));say(m?'رقمك الأعلى في '+ex+' هو '+m+' كيلو':'لسه مفيش وزن متسجل في '+ex);return 1}
+if(/وزني كام|وزني كان/.test(t)){const l=G.bw[G.bw.length-1];say(l?'آخر وزن ليك '+l.w+' كيلو':'لسه مفيش وزن متسجل');return 1}
+if(/عملت كام|الاسبوع|هدفي/.test(t)){const w=wk();say('أنجزت '+w+' من '+G.goal+' تمارين الأسبوع ده'+(w>=G.goal?'، حققت هدفك ما شاء الله!':'، باقي '+(G.goal-w)));return 1}
+if(/نصيحه|حفزني|شجعني/.test(t)){say(R(TIPS));return 1}}
+const pf=()=>{const t=PH();flt(t);return t};
+function flt(t){const f=$('#fl');f.textContent=t;f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function rp(){const e=document.createElement('i');e.className='rp';$('#stage').append(e);setTimeout(()=>e.remove(),700)}
+const vib=n=>G.vb!==0&&navigator.vibrate&&navigator.vibrate(n);
+let AC;function beep(f=700,d=.05){if(G.sfx===0)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.stage,#goal');if(!b)return;vib(10);beep(520,.04);if(b.tagName=='BUTTON'){const r=b.getBoundingClientRect(),z=Math.max(r.width,r.height)*2,i=document.createElement('span');i.className='rpl';i.style.cssText='left:'+(e.clientX-r.left)+'px;top:'+(e.clientY-r.top)+'px;width:'+z+'px;height:'+z+'px';b.append(i);setTimeout(()=>i.remove(),600)}});
+const au=new Audio();let PL=[],pi=0,vol=G.mv??.5,MT;au.volume=vol;
+const DBP=new Promise(r=>{try{const q=indexedDB.open('gymmusic',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const dbq=async(mode,fn)=>{const d=await DBP;if(!d)return[];return new Promise(r=>{const q=fn(d.transaction('f',mode).objectStore('f'));q.onsuccess=()=>r(q.result);q.onerror=()=>r([])})};
+const loadPL=async()=>{PL=await dbq('readonly',s=>s.getAll());renderPL()};
+function renderPL(){$('#ml').innerHTML=PL.map((f,i)=>{const on=i==pi&&!au.paused;return`<div class="ent"><b onclick="playIdx(${i})" style="cursor:pointer;${on?'color:var(--gold)':''}">${on?'🎶 ':''}${f.name.replace(/\.[^.]+$/,'').replace(/[<&]/g,'')}</b><button onclick="mdel(${f.id})">×</button></div>`}).join('')||'<small>لسه مفيش أغاني، اختار من مدير الملفات</small>';$('#mp').textContent=au.paused?'▶':'⏸'}
+function playIdx(i){if(!PL.length)return;pi=(i+PL.length)%PL.length;if(au.src.startsWith('blob:'))URL.revokeObjectURL(au.src);au.src=URL.createObjectURL(PL[pi].blob);au.play().catch(()=>{});renderPL()}
+function mPlay(){if(!PL.length)return;au.src?au.play().catch(()=>{}):playIdx(pi)}
+async function mdel(id){await dbq('readwrite',s=>s.delete(id));if(PL[pi]&&PL[pi].id==id){au.pause();au.removeAttribute('src')}await loadPL()}
+au.onended=()=>playIdx(pi+1);au.onplay=au.onpause=renderPL;
+$('#mpick').onclick=()=>$('#mf').click();
+$('#mf').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs)await dbq('readwrite',s=>s.add({name:f.name,blob:f}));await loadPL();if(!au.src)playIdx(0)};
+$('#mp').onclick=()=>au.paused?mPlay():au.pause();$('#mn').onclick=()=>playIdx(pi+1);
+$('#mv').value=vol;$('#mv').oninput=e=>{vol=+e.target.value;au.volume=vol;G.mv=vol;sv()};
+$('#ma').checked=!!G.mAuto;$('#ma').onchange=e=>{G.mAuto=e.target.checked?1:0;sv()};
+loadPL();
+function lvl(l){S.lvl=l;document.querySelectorAll('.lv').forEach(b=>b.classList.toggle('act',b.dataset.l==l));if(!S.run)say('المستوى '+l)}
+$('#main').onclick=()=>S.run?P(!S.pause):start();
+$('#sk').onclick=()=>{if(S.run){S.skip=1;P(0);syn.cancel()}};
+$('#en').onclick=()=>{if(S.run){S.stop=1;P(0);syn.cancel()}};
+$('#mic').onclick=()=>mic(!micOn);$('#stage').onclick=()=>S.run?P(!S.pause):start();
+document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>lvl(b.dataset.l));
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>tab(i));
+$('#nm').onclick=()=>{const n=prompt('اسمك إيه؟',G.name);if(n&&n.trim()){G.name=n.trim();sv();draw();$('#say').textContent='اضغط ابدأ أو قول «يلا» يا '+G.name}};
+$('#goal').onclick=()=>{G.goal=G.goal>=7?2:G.goal+1;sv();draw()};
+$('#ls').onclick=()=>{const x=$('#lx').value.trim(),w=+$('#lw').value||0,r=+$('#lr').value;if(!x||!r)return say('اكتب اسم التمرين والعدّات');addLog(x,w,r);$('#lr').value=''};
+$('#bs').onclick=()=>{const w=+$('#bw').value;if(w){addBW(w);$('#bw').value=''}};
+$('#say').textContent='اضغط ابدأ أو قول «يلا» يا '+G.name;
+draw();$('#cfx').checked=G.sfx!==0;$('#cfx').onchange=e=>{G.sfx=e.target.checked?1:0;sv()};
+$('#cvb').checked=G.vb!==0;$('#cvb').onchange=e=>{G.vb=e.target.checked?1:0;sv()};
+$('#crt').value=G.rate||1;$('#crt').oninput=e=>{G.rate=+e.target.value;sv()};
+$('#ctv').onclick=()=>say('أنا مدربك يا '+G.name+'، جاهز نبدأ؟');
+$('#cex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(G)],{type:'application/json'}));a.download='gym-backup-'+D()+'.json';a.click()};
+$('#cim').onclick=()=>$('#cimf').click();
+$('#cimf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.days))throw 0;Object.assign(G,j);sv();location.reload()}catch(x){say('الملف ده مش نسخة احتياطية صحيحة')}};
+$('#crs').onclick=()=>{if(confirm('هتمسح كل التسجيلات والسلسلة. متأكد؟')){localStorage.removeItem(K);location.reload()}};
+let DP;const stand=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;$('#inst').hidden=false});
+addEventListener('appinstalled',()=>$('#inst').hidden=true);
+if(!stand&&/iphone|ipad/i.test(navigator.userAgent))$('#inst').hidden=false;
+$('#inst').onclick=async()=>{if(DP){DP.prompt();await DP.userChoice;DP=null;$('#inst').hidden=true}else say('اضغط زر المشاركة ثم أضف إلى الشاشة الرئيسية')};
+const nt=()=>$('#net').hidden=navigator.onLine;addEventListener('online',nt);addEventListener('offline',nt);nt();
+document.addEventListener('visibilitychange',()=>{if(S.run){if(document.hidden){if(!S.pause)P(1)}else wake()}});
+addEventListener('beforeunload',e=>{if(S.run){e.preventDefault();e.returnValue=''}});
+const qt=new URLSearchParams(location.search).get('tab');if(qt)tab(+qt);
+$('#upd').onclick=()=>location.reload();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.onupdatefound=()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state=='installed'&&navigator.serviceWorker.controller)$('#upd').hidden=false})}}).catch(()=>{});
+</script></body></html>
