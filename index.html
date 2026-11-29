@@ -65,6 +65,13 @@ nav span{display:block;font-size:1.3rem}
 @keyframes ring{from{transform:scale(.92);opacity:.8}to{transform:scale(1.14);opacity:0}}
 @keyframes fall{to{transform:translate(var(--x),108vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.tb{width:100%;border-collapse:collapse;font-size:.85rem}.tb th{color:var(--gold);font-weight:800}.tb td,.tb th{padding:7px 4px;border-bottom:1px solid #ffffff14;text-align:start}.tb td:not(:first-child),.tb th:not(:first-child){text-align:center}
+.en{direction:ltr;unicode-bidi:isolate;display:inline-block;text-align:left}
+.pk button.act{background:var(--gold);color:#12332a;font-weight:800}
+.ph3{margin:12px 0 4px;color:var(--gold);font-size:.95rem;text-align:start}.ss{font-size:.7rem;background:#e9b94933;border-radius:8px;padding:1px 6px;margin-inline-end:6px;direction:ltr;display:inline-block}
+.wk tr.today td{background:#e9b94922;font-weight:800}
+#pv{text-align:start}#pv h2,#pv small{display:block}
+#pc{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:6;background:#0d3a2e}#name{max-width:78%;text-align:center;line-height:1.15}body.prog .hadith,body.prog #goal,body.prog #mus{display:none}
 </style></head><body>
 <header><div><small id="gr"></small><h1 id="nm"></h1></div><div class="flame">🔥<b id="st">0</b></div></header>
 <section class="tab" id="t0">
@@ -75,6 +82,8 @@ nav span{display:block;font-size:1.3rem}
 <div class="mid"><div id="ic">🏋️</div><div id="num">0</div><div id="name">جاهز؟</div></div></div>
 <div id="tm" hidden>⏱ 0:00</div><div id="say"></div><div id="heard"></div>
 <div class="card" id="fb" hidden><small>حاسس بإيه بعد التمرين؟</small><div class="row" style="margin-top:6px"><button data-v="1">😓</button><button data-v="2">😐</button><button data-v="3">😊</button><button data-v="4">🔥</button></div></div>
+<div class="card" id="pc" hidden><div class="row" id="pin"><label>الوزن (كجم)<input id="pwt" type="number" inputmode="decimal"></label><label>العدّات<input id="prp" type="number" inputmode="numeric"></label></div>
+<div class="row" style="margin-top:8px"><button class="gold" id="pdn">✅ خلصت</button><button id="pxr">⏱ +30 راحة</button><button id="phw">❓ ازاي</button></div><small>قول «خلصت» أو «تلاتين كيلو عشر عدات»، «تخطي»، «وقف»، «زود الراحة»</small></div>
 <button id="main">ابدأ التمرين</button>
 <div class="row"><button id="sk">⏭ التالي</button><button id="mic">🎤 أوامر صوتية</button><button id="en">⏹ إنهاء</button></div>
 <div class="row"><button class="lv" data-l="سهل">سهل</button><button class="lv act" data-l="متوسط">متوسط</button><button class="lv" data-l="قوي">قوي</button></div>
@@ -110,18 +119,29 @@ nav span{display:block;font-size:1.3rem}
 <label class="sw"><input id="cfx" type="checkbox">أصوات النقر والتنبيه</label>
 <label class="sw"><input id="cvb" type="checkbox">الاهتزاز</label>
 <label style="display:block">سرعة صوت المدرب<input id="crt" type="range" min=".7" max="1.3" step=".1"></label>
+<label style="display:block">صوت المدرب (عربي)<select id="cva"></select></label>
+<label style="display:block">صوت الإنجليزي (أسماء التمارين)<select id="cve"></select></label>
+<label style="display:block">درجة الصوت (غليظ ← رفيع)<input id="cpt" type="range" min=".5" max="1.2" step=".05"></label>
+<label class="sw"><input id="ctp" type="checkbox">نصايح الفورم لكل تمرين</label>
 <button id="ctv" style="margin-top:10px">🔊 جرّب صوت المدرب</button></div>
 <div class="card"><h2>💾 بياناتك</h2><p><small>بياناتك محفوظة على موبايلك بس، خد نسخة احتياطية كل فترة (الأغاني مش داخلة فيها).</small></p>
 <div class="row" style="margin-top:8px"><button class="gold" id="cex">تصدير نسخة</button><button id="cim">استيراد</button><button id="crs">مسح الكل</button></div>
 <input id="cimf" type="file" accept="application/json,.json" hidden></div>
 <div class="card"><small>التطبيق بيشتغل أوفلاين بعد أول فتح بالإنترنت. أوامر المايك بس هي اللي محتاجة إنترنت.</small><br><small id="stg"></small></div>
 </section>
+<section class="tab" id="t4" hidden>
+<div class="card"><h2>📅 النهارده</h2><p id="pt" style="margin-bottom:8px"></p><div class="row" id="ptb"></div></div>
+<div class="card"><h2>💪 البرامج</h2><div class="row pk" id="pk"></div></div>
+<div class="card" id="pv"></div>
+<div class="card"><h2>🗓 التوزيع الأسبوعي</h2><table class="tb wk" id="pw"></table></div>
+<div class="card"><small>قول «upper» أو «علوي» أو «lower» أو «سفلي» أو «home» أو «مكتب» والمدرب يبدأ معاك بالصوت. أو قول «جدول العلوي» عشان يعرضه من غير ما يبدأ. وقول «جدول النهارده» يقولك تمرين اليوم.</small></div>
+</section>
 <div id="net" hidden>📴 شغال أوفلاين</div>
 <button class="gold" id="upd" hidden>🔄 نسخة جديدة، اضغط للتحديث</button>
-<div id="fl"></div><nav><button class="act"><span>🏋️</span>تمرين</button><button><span>📝</span>سجل</button><button><span>📈</span>تقدمي</button><button><span>⚙️</span>إعدادات</button></nav>
+<div id="fl"></div><nav><button class="act"><span>🏋️</span>تمرين</button><button><span>📝</span>سجل</button><button><span>📈</span>تقدمي</button><button><span>⚙️</span>إعدادات</button><button><span>📋</span>البرنامج</button></nav>
 <script>
 const $=s=>document.querySelector(s),R=a=>a[Math.random()*a.length|0],sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const K='gymv2',G=Object.assign({days:[],log:[],bw:[],name:'سلمان',goal:4,pg:{},mAuto:1,mv:.5,rate:1,sfx:1,vb:1,ses:[],mk:'موسيقى',rtd:90,rta:0},JSON.parse(localStorage.getItem(K)||'{}'));
+const K='gymv2',G=Object.assign({days:[],log:[],bw:[],name:'سلمان',goal:4,pg:{},mAuto:1,mv:.5,rate:1,sfx:1,vb:1,ses:[],mk:'موسيقى',rtd:90,rta:0,pitch:null,tips:1,tc:{}},JSON.parse(localStorage.getItem(K)||'{}'));
 if(!G.days.length)try{G.days=JSON.parse(localStorage.getItem('gymv1')).d||[]}catch(e){}
 const sv=()=>localStorage.setItem(K,JSON.stringify(G));
 const H='المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كل خير';
@@ -131,11 +151,24 @@ $('#exl').innerHTML=ALL.map(x=>`<option value="${x}">`).join('');
 const NUM='صفر واحد اتنين تلاتة أربعة خمسة ستة سبعة تمانية تسعة عشرة حداشر اتناشر تلاتاشر أربعتاشر خمستاشر ستاشر سبعتاشر تمنتاشر تسعتاشر عشرين'.split(' ');
 const PH=()=>R(['شد حيلك يا '+G.name+'!','قوي يا وحش!','إنت أقوى من كده يا '+G.name,'ربنا يقويك!','فاضل شوية صغيرين!','المؤمن القوي يا بطل!','شغل نضيف، كمل!','كل عدّة بتقربك من هدفك','نفسك طويل يا بطل','ما شاء الله عليك','إنت قدها يا '+G.name,'الله يقويك، كمّل']);
 const DONE=()=>R(['برافو عليك يا '+G.name+'!','شغل عالي!','تمام أوي، ارتاح شوية','ما شاء الله، إيد قوية!','أحسنت! تمرين مظبوط','عظمة عليك يا '+G.name,'تمام كده، عضلاتك بتشكرك']);
-const L={سهل:.6,متوسط:1,قوي:1.5},S={run:0,pause:0,skip:0,stop:0,lvl:'متوسط',sp:0,se:0};
-const syn=speechSynthesis;let V=null;
-const pick=()=>{const v=syn.getVoices();V=v.find(x=>/ar[-_]EG/i.test(x.lang))||v.find(x=>/^ar/i.test(x.lang))||null};
+const L={سهل:.6,متوسط:1,قوي:1.5},S={run:0,pause:0,skip:0,stop:0,lvl:'متوسط',sp:0,se:0,gen:0,prog:0,ph:'',q:0,qt:0,done:0,extra:0};
+const syn=speechSynthesis;let V=null,VE=null;
+const cancelSpeech=()=>{S.gen++;syn.cancel()};
+const MALE=/\b(shakir|hamed|hamdan|fahed|abdullah|bassel|taim|maged|majed|tarik|naayf|hamza|zied|guy|ryan|davis|andrew|brian|christopher|eric|roger|steffan|mark|david|daniel|james|george|alex|fred|thomas|oliver|gordon|rishi|male)\b/i,FEM=/\b(hoda|salma|laila|layla|zariyah|mariam|amira|sara|sana|rana|noura|fatima|aysha|zira|hazel|susan|samantha|karen|fiona|moira|tessa|victoria|kate|serena|ava|allison|jenny|aria|emma|libby|sonia|catherine|zoe|joanna|linda|heera|michelle|female)\b/i;
+const vsc=v=>(MALE.test(v.name)?10:0)-(FEM.test(v.name)?20:0)+(v.localService?1:0);
+const pitchOf=v=>G.pitch!=null?G.pitch:(v&&MALE.test(v.name)?.95:.8);
+const esc=s=>String(s).replace(/[<>&"]/g,'');
+function pick(){const vs=syn.getVoices(),ar=vs.filter(x=>/^ar/i.test(x.lang)),en=vs.filter(x=>/^en/i.test(x.lang)),
+ra=x=>vsc(x)+(/^ar[-_]eg/i.test(x.lang)?5:0),re=x=>vsc(x)+(/^en[-_]us/i.test(x.lang)?3:/^en[-_]gb/i.test(x.lang)?2:0),
+best=(a,f)=>[...a].sort((x,y)=>f(y)-f(x))[0]||null;
+V=ar.find(x=>x.voiceURI==G.va)||best(ar,ra);VE=en.find(x=>x.voiceURI==G.ve)||best(en,re);
+const fill=(el,a,sel,f)=>{if(!el)return;el.innerHTML='<option value="">تلقائي (صوت راجل)</option>'+[...a].sort((x,y)=>f(y)-f(x)).map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})${MALE.test(v.name)?' ♂':''}</option>`).join('');el.value=sel||''};
+fill($('#cva'),ar,G.va,ra);fill($('#cve'),en,G.ve,re);const p=$('#cpt');if(p)p.value=pitchOf(V)}
 syn.onvoiceschanged=pick;pick();
-function say(t,show=1){return new Promise(r=>{if(show)$('#say').textContent=t;const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=G.rate||1;if(V)u.voice=V;S.sp++;clearTimeout(MT);au.volume=vol*.2;let d=0;const f=()=>{if(!d){d=1;S.sp--;S.se=Date.now();if(!S.sp){clearTimeout(MT);MT=setTimeout(()=>au.volume=vol,900)}clearTimeout(k);r()}};u.onend=f;u.onerror=f;const k=setTimeout(f,5000+t.length*120);syn.speak(u)})}
+/* الكلام عربي + أسماء التمارين بالإنجليزي: الجملة بتتقسم لقطع، كل قطعة بصوتها */
+function chunks(t){const o=[],re=/[A-Za-z](?:[A-Za-z'’\-\/ ]*[A-Za-z])?/g;let i=0,m;while((m=re.exec(t))){if(m.index>i)o.push({l:'ar',t:t.slice(i,m.index)});o.push({l:'en',t:m[0]});i=re.lastIndex}if(i<t.length)o.push({l:'ar',t:t.slice(i)});return o.filter(c=>/[\p{L}\p{N}]/u.test(c.t))}
+function speak1(c){return new Promise(r=>{const en=c.l=='en',v=en?VE:V,u=new SpeechSynthesisUtterance(c.t);u.lang=v?v.lang:(en?'en-US':'ar-EG');if(v)u.voice=v;u.rate=(G.rate||1)*(en?.95:1);u.pitch=pitchOf(v);let d=0;const f=()=>{if(!d){d=1;clearTimeout(k);r()}};u.onend=f;u.onerror=f;const k=setTimeout(f,4000+c.t.length*130);syn.speak(u)})}
+function say(t,show=1){return new Promise(async r=>{if(show)$('#say').textContent=t;const g=S.gen;S.sp++;clearTimeout(MT);au.volume=vol*.2;try{for(const c of chunks(t)){if(g!=S.gen)break;await speak1(c)}}catch(e){}S.sp--;S.se=Date.now();if(!S.sp){clearTimeout(MT);MT=setTimeout(()=>au.volume=vol,900)}r()})}
 const gate=async()=>{while(S.pause&&!S.stop)await sleep(200)},ok=()=>!S.stop&&!S.skip;
 function num(n){const e=$('#num');e.textContent=n;e.classList.remove('p');void e.offsetWidth;e.classList.add('p')}
 const prog=f=>{const g=$('.fg');g.style.strokeDashoffset=283*(1-f);g.style.stroke='hsl('+(45+f*75)+',85%,58%)'};
@@ -179,26 +212,29 @@ $('#pr').innerHTML=Object.entries(pr).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,
 const a=G.bw.slice(-12);if(a.length<2){$('#sp').innerHTML='<small>سجّل وزنك مرتين على الأقل عشان يظهر المنحنى</small>';return}
 const v=a.map(x=>x.w),mn=Math.min(...v),r=Math.max(...v)-mn||1;
 $('#sp').innerHTML=`<svg viewBox="0 0 280 66"><polyline fill="none" stroke="#e9b949" stroke-width="3" stroke-linejoin="round" points="${v.map((y,i)=>i*280/(v.length-1)+','+(60-(y-mn)/r*52)).join(' ')}"/></svg><small>من ${v[0]} إلى ${v[v.length-1]} كجم</small>`}
-function tab(n){document.querySelectorAll('.tab').forEach((e,i)=>e.hidden=i!=n);document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('act',i==n));if(n==1)renderLog();if(n==2)renderProg()}
-function P(v){S.pause=v;if(v)syn.cancel();if(S.run)$('#main').textContent=v?'▶ كمّل':'⏸ إيقاف'}
+function tab(n){document.querySelectorAll('.tab').forEach((e,i)=>e.hidden=i!=n);document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('act',i==n));if(n==1)renderLog();if(n==2)renderProg();if(n==4)renderProgTab()}
+function P(v){S.pause=v;if(v)cancelSpeech();if(S.run)$('#main').textContent=v?'▶ كمّل':'⏸ إيقاف'}
 function ui(r){$('#stage').classList.toggle('live',!!r);$('#main').textContent=r?'⏸ إيقاف':'ابدأ التمرين'}
 async function wake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
 function confetti(n=50){for(let i=0;i<n;i++){const c=document.createElement('b');c.className='cf';c.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360},90%,60%);animation-delay:${Math.random()}s;--x:${Math.random()*60-30}vw`;document.body.append(c);setTimeout(()=>c.remove(),4200)}}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec,micOn=0;
 function mic(on){micOn=on;$('#mic').classList.toggle('on',!!on);if(!SR){micOn=0;$('#mic').classList.remove('on');say('الأوامر الصوتية محتاجة متصفح كروم');return}
 if(!on){rec&&rec.stop();return}
-rec=new SR();rec.lang='ar-EG';rec.continuous=true;rec.onresult=e=>cmd(e.results[e.results.length-1][0].transcript);
+rec=new SR();rec.lang='ar-EG';rec.continuous=true;rec.maxAlternatives=3;rec.onresult=e=>cmd(Array.from(e.results[e.results.length-1],x=>x.transcript));
 rec.onerror=e=>{if(/network|not-allowed|service-not-allowed/.test(e.error)){if(VA.on)vaEnd();micOn=0;$('#mic').classList.remove('on');$('#heard').textContent='🎤 الأوامر الصوتية محتاجة إنترنت وإذن المايك، استخدم الأزرار'}};rec.onend=()=>{if(micOn&&!S.mute)try{rec.start()}catch(_){}};try{rec.start()}catch(_){}}
 const N=t=>t.replace(/[\u064B-\u065F]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
-function cmd(t){if(!S.run&&!VA.on&&(S.sp>0||Date.now()-S.se<1500))return;t=N(t);$('#heard').textContent='🎤 '+t;if(VA.on){vaHear(t);return}if(/موسيقي|اغاني|اغنيه/.test(t)){/وقف|اقفل|اطفي/.test(t)?au.pause():/تانيه|بعده|التاليه/.test(t)?playIdx(pi+1):mPlay();return}
+const KN=/سجل|وقف|استني|بوز|كمل|تخطي|عدي|خلصت|خلاص|كفايه|انهي|اقفل|ابدا|يلا|upper|lower|home|office|ابر|اوبر|لور|لوار|علوي|سفلي|هوم|مكتب|جدول|برنامج|كرر|ازاي|زود|جاهز|موسيقي|اغاني|مساعد|الغي|ساعدني|حديث|نصيحه|stop|next|done|skip/i;
+const pickAlt=a=>{a=[].concat(a);return a.find(x=>KN.test(N(x)))||a[0]||''};
+function cmd(alts){let t=N(pickAlt(alts));const sw=/وقف|استني|بوز|stop|pause/i,busy=S.sp>0||Date.now()-S.se<1200;
+if(!VA.on&&busy&&(S.prog?!sw.test(t):!S.run))return;$('#heard').textContent='🎤 '+t;if(VA.on){vaHear(t);return}if(S.prog)return progIn(t);if(/موسيقي|اغاني|اغنيه/.test(t)){/وقف|اقفل|اطفي/.test(t)?au.pause():/تانيه|بعده|التاليه/.test(t)?playIdx(pi+1):mPlay();return}
 if(S.run){if(/وقف|استني|بوز/.test(t))P(1);else if(S.pause&&/كمل/.test(t))P(0);
-else if(/تخطي|عدي|اللي بعده/.test(t)){S.skip=1;P(0);syn.cancel()}
-else if(/خلصت|اقفل|كفايه|انهي/.test(t)){S.stop=1;P(0);syn.cancel()}return}
+else if(/تخطي|عدي|اللي بعده/.test(t)){S.skip=1;P(0);cancelSpeech()}
+else if(/خلصت|اقفل|كفايه|انهي/.test(t)){S.stop=1;P(0);cancelSpeech()}return}
 if(/سجل/.test(t)){const n=nums(t);
 if(/وزني|وزن جسم/.test(t)&&n[0])return addBW(n[0]);
 const ex=ALL.find(e=>t.includes(N(e)));
 return ex&&n.length>=2?addLog(ex,n[0],n[1]):say('قول: سجل بنش 40 كيلو 10 عدات')}
-if(/مساعد التسجيل|ساعدني/.test(t))return vaStart();if(ask(t))return;if(/ابدا|يلا|بسم الله/.test(t))start();
+if(progCmd(t))return;if(/مساعد التسجيل|ساعدني/.test(t))return vaStart();if(ask(t))return;if(/ابدا|يلا|بسم الله/.test(t))start();
 else if(/مستوي (سهل|متوسط|قوي)/.test(t))lvl(t.match(/سهل|متوسط|قوي/)[0]);
 else if(/حديث/.test(t))say(H);
 else if(/كام يوم|سلسله/.test(t))say('انت ماشي '+S2()+' يوم ورا بعض يا '+G.name)}
@@ -303,8 +339,8 @@ VA.step='more';if(G.rta)rtStart(G.rtd||90);
 vaAsk('اتحفظ: '+ex+'، '+(w?w+' كيلو':'بوزن الجسم')+'، '+r+' عدات'+(n>1?' في '+n+' مجموعات':'')+'.'+m+(VA.h++?' المجموعة الجاية؟':' قول المجموعة الجاية بالوزن والعدات، أو نفسها، أو تمرين جديد، أو كفايه كده.'))}
 function lvl(l){S.lvl=l;document.querySelectorAll('.lv').forEach(b=>b.classList.toggle('act',b.dataset.l==l));if(!S.run)say('المستوى '+l)}
 $('#main').onclick=()=>S.run?P(!S.pause):start();
-$('#sk').onclick=()=>{if(S.run){S.skip=1;P(0);syn.cancel()}};
-$('#en').onclick=()=>{if(S.run){S.stop=1;P(0);syn.cancel()}};
+$('#sk').onclick=()=>{if(S.run){if(S.prog&&S.ph=='rest')S.done=1;else S.skip=1;P(0);cancelSpeech()}};
+$('#en').onclick=()=>{if(S.run){S.stop=1;P(0);cancelSpeech()}};
 $('#mic').onclick=()=>mic(!micOn);$('#stage').onclick=()=>S.run?P(!S.pause):start();
 document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>lvl(b.dataset.l));
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>tab(i));
@@ -316,7 +352,7 @@ $('#say').textContent='اضغط ابدأ أو قول «يلا» يا '+G.name;
 draw();$('#cfx').checked=G.sfx!==0;$('#cfx').onchange=e=>{G.sfx=e.target.checked?1:0;sv()};
 $('#cvb').checked=G.vb!==0;$('#cvb').onchange=e=>{G.vb=e.target.checked?1:0;sv()};
 $('#crt').value=G.rate||1;$('#crt').oninput=e=>{G.rate=+e.target.value;sv()};
-$('#ctv').onclick=()=>say('أنا مدربك يا '+G.name+'، جاهز نبدأ؟');
+$('#ctv').onclick=()=>say('أنا مدربك يا '+G.name+'. النهارده هنشتغل Incline Dumbbell Press وبعده Lat Pulldown. جاهز؟');
 $('#cex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(G)],{type:'application/json'}));a.download='gym-backup-'+D()+'.json';a.click()};
 $('#cim').onclick=()=>$('#cimf').click();
 $('#cimf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.days))throw 0;Object.assign(G,j);sv();location.reload()}catch(x){say('الملف ده مش نسخة احتياطية صحيحة')}};
@@ -332,4 +368,174 @@ addEventListener('beforeunload',e=>{if(S.run){e.preventDefault();e.returnValue='
 const qt=new URLSearchParams(location.search).get('tab');if(qt)tab(+qt);
 $('#upd').onclick=()=>location.reload();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(r=>{r.onupdatefound=()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state=='installed'&&navigator.serviceWorker.controller)$('#upd').hidden=false})}}).catch(()=>{});
+/* ===== برامج التمارين: Upper / Lower / Home / Office ===== */
+const X=(n,r,p,t)=>({n,r,p,t}),ORD=['الأولى','التانية','التالتة','الرابعة'];
+const PR={
+upper:{t:'Upper Body',ic:'💪',say:'مجموعتين لكل تمرين بنظام سوبر سيت.',sum:'صدر وضهر، وبعدين كتف وباي وتراي. مجموعتين لكل تمرين بنظام سوبر سيت، والتسخين على أول تمرين بس.',warm:1,groups:[
+{g:'صدر + ظهر',sg:'صدر وضهر',b:[
+{sets:2,rest:90,e:[X('Incline Dumbbell Press','8-12'),X('Lat Pulldown','10-12')]},
+{sets:2,rest:90,e:[X('Flat Dumbbell Press','8-12'),X('Seated Cable Row','10-12')]},
+{sets:2,rest:60,e:[X('Low to High Cable Fly','12-15'),X('Single Arm Cable Pulldown','12','ذراع')]}]},
+{g:'كتف + باي + تراي',sg:'كتف وباي وتراي',b:[
+{sets:2,rest:60,e:[X('Dumbbell Lateral Raise','12-15')]},
+{sets:2,rest:60,e:[X('Incline Dumbbell Curl','10-12'),X('Rope Triceps Pushdown','10-12')]},
+{sets:2,rest:60,e:[X('Hammer Curl','12'),X('Overhead Triceps Extension','12')]}]}]},
+lower:{t:'Lower Body',ic:'🦵',say:'مجموعتين لكل تمرين.',sum:'تمارين رجل وحوض وسمانة وكور. مجموعتين لكل تمرين.',groups:[
+{g:'Lower Body',sg:'الرجل',b:[
+{sets:2,rest:90,e:[X('Goblet Squat','10-12')]},
+{sets:2,rest:90,e:[X('Romanian Deadlift','10-12')]},
+{sets:2,rest:90,e:[X('Dumbbell Hip Thrust','12-15')]},
+{sets:2,rest:75,e:[X('Reverse Lunges','10','رجل')]},
+{sets:2,rest:60,e:[X('Standing Calf Raises','15')]},
+{sets:2,rest:60,e:[X('Dead Bug','10','ناحية')]}]}]},
+homeUpper:{t:'Home Upper',ic:'🏠',say:'تمارين خفيفة بوزن الجسم أو زجاجات مياه. مجموعتين لكل تمرين.',sum:'تمارين منزلية خفيفة بوزن الجسم أو زجاجات مياه، مجموعتين لكل تمرين.',groups:[
+{g:'Upper Home',sg:'الجزء العلوي',b:[
+{sets:2,rest:60,e:[X('Push Ups','8-12')]},
+{sets:2,rest:60,e:[X('Backpack Rows','12')]},
+{sets:2,rest:60,e:[X('Pike Push Ups','8-10')]},
+{sets:2,rest:60,e:[X('Bottle Lateral Raises','12-15')]},
+{sets:2,rest:60,e:[X('Bottle Biceps Curl','12')]},
+{sets:2,rest:60,e:[X('Overhead Triceps Extension','12')]}]}]},
+homeLower:{t:'Home Lower',ic:'🏠',say:'تمارين خفيفة بوزن الجسم. مجموعتين لكل تمرين.',sum:'تمارين منزلية خفيفة بوزن الجسم، مجموعتين لكل تمرين.',groups:[
+{g:'Lower Home',sg:'الجزء السفلي',b:[
+{sets:2,rest:60,e:[X('Bodyweight Squat','15')]},
+{sets:2,rest:60,e:[X('Reverse Lunges','10','رجل')]},
+{sets:2,rest:60,e:[X('Glute Bridge','15')]},
+{sets:2,rest:60,e:[X('Bodyweight Calf Raises','15')]},
+{sets:2,rest:60,e:[X('Bird Dog','10','ناحية')]},
+{sets:2,rest:60,e:[X('Dead Bug','10','ناحية')]}]}]},
+office:{t:'Office Exercises',ic:'🧘',say:'تمارين المكتب اليومية، مجموعة واحدة لكل تمرين.',sum:'تمارين المكتب اليومية لفك الرقبة والكتف والحوض والضهر.',groups:[
+{g:'Office',sg:'المكتب',b:[
+{sets:1,rest:15,e:[X('Chin Tucks','12')]},
+{sets:1,rest:15,e:[X('Wall Slides','12')]},
+{sets:1,rest:15,e:[X('Hip Flexor Stretch','30','ناحية',1)]},
+{sets:1,rest:15,e:[X('Cat Cow','10')]}]}]}};
+const TIP={
+'Incline Dumbbell Press':'الدمبل فوق صدرك العلوي، انزل بتحكم لحد مستوى الصدر، والكوع بعيد عن جسمك شوية.',
+'Lat Pulldown':'اسحب البار لحد صدرك العلوي، وشد لوح الكتف لتحت ولورا، من غير ما تميل لورا كتير.',
+'Flat Dumbbell Press':'ضهرك ثابت على البنش، انزل بالدمبل بتحكم لحد جنب الصدر، وادفع لفوق.',
+'Seated Cable Row':'ضهرك مفرود، اسحب المقبض ناحية بطنك وقرّب لوح الكتف من بعض، ومتتهزش بجسمك.',
+'Low to High Cable Fly':'الكابل من تحت، ارفع إيديك قدام صدرك في قوس لفوق، والكوع مثني شوية وثابت.',
+'Single Arm Cable Pulldown':'اسحب بإيد واحدة لحد جنب صدرك، وكتفك لتحت، واشتغل بالضهر مش بالباي.',
+'Dumbbell Lateral Raise':'ارفع الدمبل على الجنب لحد مستوى الكتف، والكوع مثني شوية، ونزّل ببطء من غير ما تتمايل.',
+'Incline Dumbbell Curl':'ضهرك على البنش المايل، سيب إيدك تتمدد لآخرها، واثنيها لفوق من غير ما كتفك يروح قدام.',
+'Rope Triceps Pushdown':'الكوع لازق في جنبك، ادفع الحبل لتحت وافتحه في الآخر، وارجع ببطء.',
+'Hammer Curl':'امسك الدمبل زي المطرقة وكفك ناحية جسمك، واثني الكوع من غير ما تتمايل.',
+'Overhead Triceps Extension':'الوزن فوق راسك والكوع ثابت جنب ودنك، انزل ورا راسك وارفع لحد ما تفرد إيدك.',
+'Goblet Squat':'الدمبل قدام صدرك، انزل وضهرك مفرود وركبك في اتجاه صوابعك، وادفع بكعب رجلك.',
+'Romanian Deadlift':'ركبك مثنية شوية وثابتة، ادفع الحوض لورا والدمبل قريب من رجلك، وضهرك مفرود لحد ما تحس بشد في الرجل من ورا.',
+'Dumbbell Hip Thrust':'كتفك على البنش والدمبل على حوضك، ادفع الحوض لفوق واعصر العضلة في الآخر.',
+'Reverse Lunges':'خطوة لورا، نزّل الركبة الورانية قرب الأرض، والركبة اللي قدام فوق الكعب، وارجع بقوة.',
+'Standing Calf Raises':'قف على صوابعك لأعلى ما تقدر، استنى ثانية، وانزل ببطء لآخر مدى.',
+'Dead Bug':'ضهرك لازق في الأرض، مد إيد ورجل عكس بعض ببطء من غير ما ضهرك يتقوس.',
+'Push Ups':'جسمك خط مستقيم من راسك لكعبك، انزل بصدرك قرب الأرض وادفع لفوق.',
+'Backpack Rows':'ميل بجذعك لقدام وضهرك مفرود، واسحب الشنطة ناحية بطنك وقرّب لوح الكتف.',
+'Pike Push Ups':'الحوض مرفوع زي حرف في مقلوب، انزل براسك ناحية الأرض وادفع لفوق، والشغل على الكتف.',
+'Bottle Lateral Raises':'ارفع الزجاجة على الجنب لحد مستوى الكتف، والكوع مثني شوية، ونزّل ببطء.',
+'Bottle Biceps Curl':'الكوع لازق في جنبك، اثني الزجاجة لفوق ونزّلها ببطء من غير ما تتمايل.',
+'Bodyweight Squat':'انزل وضهرك مفرود وركبك في اتجاه صوابعك، وادفع بكعب رجلك.',
+'Glute Bridge':'رجليك على الأرض، ارفع حوضك لفوق واعصر العضلة وخليها ثانية.',
+'Bodyweight Calf Raises':'قف على صوابعك لأعلى ما تقدر، استنى ثانية وانزل ببطء.',
+'Bird Dog':'على إيديك وركبك، مد إيد ورجل عكس بعض وثبّت جسمك من غير ميل.',
+'Chin Tucks':'اسحب دقنك لورا من غير ما تنزل راسك، كأنك بتعمل دقن تانية.',
+'Wall Slides':'ضهرك وإيديك على الحيط، اطلع بإيديك لفوق وانزل من غير ما ضهرك يتقوس.',
+'Hip Flexor Stretch':'ركبة على الأرض، ادفع الحوض لقدام لحد ما تحس بشد في مقدمة الفخد.',
+'Cat Cow':'على إيديك وركبك، قوّس ضهرك لفوق وبعدين لتحت مع النفس.'};
+{const n=new Set();Object.values(PR).forEach(q=>q.groups.forEach(g=>g.b.forEach(b=>b.e.forEach(e=>n.add(e.n)))));n.forEach(x=>{if(!ALL.includes(x))ALL.push(x)});$('#exl').innerHTML=ALL.map(x=>`<option value="${x}">`).join('')}
+const WK={6:'upper',0:'home',1:'lower',2:'home',3:'upper',4:'rest',5:'rest'},WKT={6:'Upper Gym',0:'راحة أو Home خفيف',1:'Lower Gym',2:'Home Workout خفيف',3:'Upper Gym',4:'راحة أو مشي',5:'راحة'},DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const SCT={30:'تلاتين',45:'خمسة وأربعين',60:'ستين',75:'خمسة وسبعين',90:'تسعين',15:'خمستاشر'};
+const sc=s=>s==120?'دقيقتين':(SCT[s]||s)+' ثانية';
+const repsAr=(r,p)=>{const f=x=>+x<=20?NUM[+x]:x,[a,b]=String(r).split('-'),hi=+(b||a);return(b?'من '+f(a)+' لـ '+f(b):f(a))+(hi<=10?' عدّات':' عدّة')+(p?' لكل '+p:'')};
+const rt=e=>(e.t?e.r+' ثانية':e.r)+(e.p?' لكل '+e.p:'');
+let CP='upper';
+function progHTML(k){const Q=PR[k];let n=0;return`<h2>${Q.ic} ${Q.t}</h2><small>${Q.sum}</small>`+Q.groups.map(g=>`<h3 class="ph3">${g.g}</h3><table class="tb"><tr><th>التمرين</th><th>المجموعات</th><th>التكرارات</th></tr>`+g.b.map(b=>{const ss=b.e.length>1?++n:0;return b.e.map((e,j)=>`<tr><td>${ss?`<span class="ss">SS${ss}${'AB'[j]}</span>`:''}<span class="en">${e.n}</span></td><td>${b.sets}</td><td>${rt(e)}</td></tr>`).join('')}).join('')+'</table>').join('')+(Q.warm?`<p style="margin-top:8px"><small><b>التسخين:</b> أول تمرين فقط: مجموعة خفيفة 15 عدّة + مجموعة متوسطة 8 عدّات.</small></p>`:'')+`<p><small>الراحة: 60-90 ثانية بين المجموعات، و90-120 ثانية للتمارين الثقيلة عند الحاجة.</small></p><button class="gold" style="width:100%;margin-top:8px" onclick="runProg('${k}')">▶ ابدأ بالصوت</button>`}
+const todayInfo=()=>{const d=new Date().getDay();return{d,k:WK[d],n:DAYN[d]}};
+function selProg(k){CP=k;renderProgTab()}
+function renderProgTab(){const{d,k,n}=todayInfo();$('#pt').innerHTML='النهارده <b>'+n+'</b>: '+WKT[d];
+const bs=k=='home'?['homeUpper','homeLower','office']:k=='rest'?['office']:[k];
+$('#ptb').innerHTML=bs.map(x=>`<button class="gold" onclick="runProg('${x}')">▶ ${PR[x].t}</button>`).join('');
+$('#pk').innerHTML=Object.keys(PR).map(x=>`<button class="${x==CP?'act':''}" onclick="selProg('${x}')">${PR[x].ic} ${PR[x].t}</button>`).join('');
+$('#pv').innerHTML=progHTML(CP);
+$('#pw').innerHTML='<tr><th>اليوم</th><th>النشاط</th></tr>'+[6,0,1,2,3,4,5].map(i=>`<tr class="${i==d?'today':''}"><td>${DAYN[i]}</td><td>${WKT[i]}</td></tr>`).join('')}
+function todayMsg(){const{k,n}=todayInfo();S.qt=Date.now();
+if(k=='upper'||k=='lower'){S.q='start:'+k;return'النهارده '+n+'. '+PR[k].t+'. قول يلا ونبدأ.'}
+if(k=='home'){S.q='home';return'النهارده '+n+'. راحة أو Home خفيف. تحب Home Upper ولا Home Lower؟'}
+return'النهارده '+n+'. راحة، أو مشي خفيف. ولو عايز قول مكتب لتمارين المكتب.'}
+/* ===== فهم الأوامر الصوتية للبرامج ===== */
+const RUP=/upper|(^| )(ابر|اببر|اب ر)( |$)|اوبر|ابير|اوبار|علوي/,RLO=/lower|لور|لوار|لاور|لوير|لوور|سفلي|(تمرين|تمارين|يوم) (ال)?رجل|رجلين/,RHM=/home|هوم|بيت|منزل/,ROF=/office|اوفيس|اوفس|مكتب/;
+function progCmd(t){const qv=S.q&&Date.now()-S.qt<30000?S.q:0;
+if(qv&&qv.startsWith('start:')&&/يلا|ايوه|اه|ابدا|yes|تمام|ماشي/.test(t)){const k=qv.slice(6);S.q=0;runProg(k);return 1}
+if(qv=='home'){const u=RUP.test(t),l=RLO.test(t);if(u||l){S.q=0;return openProg(u?'homeUpper':'homeLower',0)}}
+const off=ROF.test(t),home=RHM.test(t),up=RUP.test(t),lo=RLO.test(t);let k=null;
+if(off)k='office';
+else if(home){if(up)k='homeUpper';else if(lo)k='homeLower';else{S.q='home';S.qt=Date.now();tab(4);say('Home Upper ولا Home Lower؟');return 1}}
+else if(up)k='upper';else if(lo)k='lower';
+else if(/جدول|برنامج|هتمرن ايه|اتمرن ايه|تمرين النهارده|تمارين النهارده/.test(t)){tab(4);say(todayMsg());return 1}
+if(!k)return 0;
+return openProg(k,/جدول|وريني|اعرض|شوف|اشرح|ايه/.test(t)&&!/ابدا|يلا|شغل|نفذ|start/.test(t))}
+function openProg(k,show){CP=k;if(show){tab(4);say(PR[k].t+'. '+PR[k].sum);return 1}runProg(k);return 1}
+/* أوامر أثناء البرنامج */
+function progIn(t){
+if(S.pause){if(/كمل|resume/i.test(t))P(0);return}
+if(/وقف|استني|بوز|stop|pause/i.test(t))return P(1);
+if(/انهي|انهاء|اقفل|كفايه|خروج|الغي/.test(t)){S.stop=1;P(0);cancelSpeech();return}
+if(/تخطي|عدي|سكيب|skip/i.test(t)){if(S.ph=='rest')S.done=1;else S.skip=1;P(0);cancelSpeech();return}
+if(/زود|زياده|اكتر/.test(t)&&/راحه|وقت/.test(t)){if(S.ph=='rest'){S.extra=(S.extra||0)+30;say('زودت تلاتين ثانية')}return}
+if(S.ph=='set'&&/ازاي|طريقه|فورم|شرح/.test(t)){S.tipq=1;return}
+if(/كرر|اعد|مفهمتش/.test(t)){S.rep=1;return}
+const nn=numsX(t).length,p=nn?parseSet(t,nn==1?'r':''):{};
+if(S.ph=='set'&&(p.w!=null||p.r!=null)){if(p.w!=null&&!S.nolog)$('#pwt').value=p.w;if(p.r!=null){if(!S.nolog)$('#prp').value=p.r;S.done=1}return}
+if(/خلصت|خلصنا|خلاص|done|next|نكست|جاهز|يلا|كمل/i.test(t))S.done=1}
+/* ===== تشغيل البرنامج بالصوت ===== */
+const ok2=()=>!S.stop&&!S.skip;
+async function waitDone(){S.done=0;S.tipq=S.rep=0;while(!S.done&&ok2()){await gate();if(S.tipq){S.tipq=0;await say(TIP[S.cur]||'ركّز على الفورم قبل الوزن')}if(S.rep){S.rep=0;await say(S.msg)}await sleep(150)}const d=S.done;S.done=0;return d}
+async function cd(s){SES.mode='a';for(let i=s;i>0&&ok2();i--){await gate();if(!ok2())break;num(i);prog(1-i/s);if(i<=3)beep(700,.08);await sleep(1000)}}
+async function prest(n,nx){S.ph='rest';SES.mode='r';S.done=0;S.extra=0;let i=n,tot=n;
+const sp=say('ارتاح '+sc(n)+(nx?'. الجاي '+nx+'.':''));if(n>=75&&Math.random()<.4)say(R(TIPS));
+while(i>0&&!S.stop&&!S.done){await gate();if(S.stop)break;if(S.extra){i+=S.extra;tot+=S.extra;S.extra=0}num(i);prog(i/tot);if(i<=3)beep(600,.08);await sleep(1000);i--}
+S.done=0;SES.mode='a';if(!S.stop){beep(1000,.25);vib(200)}await sp}
+function addEx(e,r){let x=SES.ex.find(q=>q.n==e.n);if(!x){x={n:e.n,r:0,u:e.t?' ث':''};SES.ex.push(x)}x.r+=r;return x}
+function logSet(e){const r=parseInt($('#prp').value),w=parseFloat($('#pwt').value)||0,x=addEx(e,0);
+if(r>0&&!S.nolog){const m=addLog(e.n,w,r,1);x.r+=r;if(/مبروك/.test(m))say('مبروك يا '+G.name+'، رقم قياسي جديد في '+e.n)}}
+const nm=n=>{const e=$('#name');e.textContent=n;e.dir='ltr';e.style.fontSize=n.length>20?'.9rem':n.length>14?'1.05rem':'1.3rem'};
+async function doSet(e,s,tot,chain){S.ph='set';S.cur=e.n;S.nolog=0;const lg=last(e.n);
+nm(e.n);num(tot>1?s+'/'+tot:'1');prog((s-1)/tot);$('#pwt').value=lg.w||'';$('#prp').value='';
+let m=(chain?'على طول من غير راحة، ':'')+e.n+'. '+(tot>1?'المجموعة '+ORD[s-1]+'. ':'')+(e.t?sc(+e.r)+(e.p?' لكل '+e.p:''):repsAr(e.r,e.p))+'.';
+if(!e.t){if(lg.w)m+=' آخر مرة كان '+lg.w+' كيلو'+(lg.r?' في '+lg.r+' عدات':'')+'.';else if(lg.r)m+=' آخر مرة '+lg.r+' عدات.'}
+if(s==1&&G.tips!==0&&TIP[e.n]&&((G.tc[e.n]||0)<3)){m+=' '+TIP[e.n];G.tc[e.n]=(G.tc[e.n]||0)+1;sv()}
+S.msg=m;await say(m);if(!ok2())return;
+if(e.t){const sd=e.p?['اليمين','الشمال']:[0];for(const x of sd){if(!ok2())return;if(x)await say('الناحية '+x+'.');await say('ابدأ.',0);await cd(+e.r);if(x=='اليمين'&&ok2())await say('بدّل.',0)}if(ok2())addEx(e,+e.r*sd.length);return}
+await say('ابدأ.',0);if(!(await waitDone())||!ok2())return;
+logSet(e);flt(e.n+' ✅');if(!S.stop)await say(R(['تمام.','شغل نضيف.','برافو.','حلو كده.']),0)}
+async function warm(e){S.ph='set';S.cur=e.n;S.nolog=1;$('#pin').hidden=true;nm(e.n);num('W1');
+try{await say('الأول تسخين على '+e.n+'. مجموعة خفيفة، خمستاشر عدّة، بوزن خفيف. وقول خلصت لما تخلص.');if(!ok2())return;
+if(!(await waitDone())||!ok2())return;await prest(45,'مجموعة متوسطة');if(!ok2())return;
+S.ph='set';num('W2');await say('دلوقتي مجموعة متوسطة، تمانية عدّات، بوزن أتقل شوية.');if(!ok2())return;
+if(!(await waitDone())||!ok2())return;await prest(60,e.n+' بالوزن الحقيقي')}finally{$('#pin').hidden=false;S.nolog=0}}
+async function runProg(k){const Q=PR[k];if(!Q||S.run)return;
+document.body.classList.add('prog');S.run=1;S.stop=S.skip=S.done=0;S.prog=k;S.ph='';S.q=0;P(0);ui(1);if(VA.on)vaEnd();
+SES={t:0,a:0,r:0,mode:'a',ex:[],sk:0,h:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+$('#tm').hidden=false;$('#tm').textContent='⏱ 0:00';$('#fb').hidden=true;$('#pc').hidden=false;tab(0);$('#ic').textContent=Q.ic;$('#ic').className='';wake();if(!micOn)mic(1);
+try{if(G.mAuto&&au.paused){PL=[];await loadPL();playIdx(0)}
+const bl=[];Q.groups.forEach(g=>g.b.forEach(b=>bl.push({...b,g})));
+await say('بسم الله يا '+G.name+'. '+Q.t+'. '+Q.say+' بعد كل مجموعة قول خلصت، وتقدر تقولي الوزن والعدّات وأنا أسجّلهم.');
+if(Q.warm&&ok2())await warm(bl[0].e[0]);
+for(let bi=0;bi<bl.length&&!S.stop;bi++){const b=bl[bi],nx=bl[bi+1];S.skip=0;
+if(Q.groups.length>1&&(bi==0||bl[bi-1].g!=b.g))await say('دلوقتي '+b.g.sg+'.');
+if(b.e.length>1&&ok2())await say('سوبر سيت: '+b.e[0].n+'، وبعده '+b.e[1].n+'، من غير راحة بينهم.');
+for(let s=1;s<=b.sets&&ok2();s++){for(let j=0;j<b.e.length&&ok2();j++)await doSet(b.e[j],s,b.sets,j>0);
+if(!ok2())break;const lastSet=s==b.sets;if(lastSet&&!nx)break;
+await prest(b.rest,lastSet?nx.e[0].n:b.e[0].n)}
+if(S.skip&&!S.stop){S.skip=0;SES.sk++}}
+SES.fin=1;if(!S.stop)await finish();else await say('تمام يا '+G.name+'، نكمل المرة الجاية بإذن الله');
+endSes(!S.stop)}
+finally{document.body.classList.remove('prog');$('#name').dir='';$('#name').style.fontSize='';SES.fin=1;S.run=0;S.prog=0;S.ph='';ui(0);au.pause();$('#pc').hidden=true;$('#pin').hidden=false}}
+$('#pdn').onclick=()=>{S.done=1};
+$('#pxr').onclick=()=>{if(S.ph=='rest'){S.extra=(S.extra||0)+30;flt('+30 ثانية')}};
+$('#phw').onclick=()=>{if(S.ph=='set')S.tipq=1};
+$('#cva').onchange=e=>{G.va=e.target.value||null;sv();pick()};
+$('#cve').onchange=e=>{G.ve=e.target.value||null;sv();pick()};
+$('#cpt').oninput=e=>{G.pitch=+e.target.value;sv()};
+$('#ctp').checked=G.tips!==0;$('#ctp').onchange=e=>{G.tips=e.target.checked?1:0;sv()};
+renderProgTab();
 </script></body></html>
