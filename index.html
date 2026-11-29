@@ -91,9 +91,10 @@ nav span{display:block;font-size:1.3rem}
 <select id="mk"><option>موسيقى</option><option>محاضرات</option><option>قرآن وأذكار</option><option>تحفيز</option></select>
 <div class="row"><button class="gold" id="mpick">➕ اختار أغاني</button><button id="mp">▶</button><button id="mn">⏭</button></div>
 <input id="mf" type="file" accept="audio/*" multiple hidden>
+<div class="row" id="mr" style="margin-bottom:6px"><button data-r="1">1x</button><button data-r="1.5">1.5x</button><button data-r="2">2x</button></div>
 <input id="mv" type="range" min="0" max="1" step=".05" style="margin:10px 0">
 <label style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><input id="ma" type="checkbox" style="width:auto">تشغيل تلقائي مع التمرين</label>
-<label class="sw"><input id="msh" type="checkbox">ترتيب عشوائي بعد الأغنية المثبّتة 📌</label><div id="ml"></div><small>الصوت بيقل لوحده لما المدرب يتكلم</small></div>
+<label class="sw"><input id="msh" type="checkbox">ترتيب عشوائي بعد الأغنية المثبّتة 📌</label><div id="ml"></div><small>الصوت بيقل والسرعة بترجع 1x لوحدها لما المدرب يتكلم</small></div>
 </section>
 <section class="tab" id="t1" hidden>
 <div class="card" id="va"><h2>🎙 مساعد التسجيل الصوتي</h2><button class="gold" id="vab">🎙 ابدأ المساعد</button><p id="vas" style="margin-top:8px;min-height:2.4em"></p><small>قول مثلاً: «بنش أربعين كيلو عشر عدات»، أو «ديدلفت» وأنا أسألك. بعدها: «نفس الوزن»، «نفسها»، «تمرين جديد»، «الغي» أو «كفايه كده».</small></div>
@@ -168,7 +169,7 @@ syn.onvoiceschanged=pick;pick();
 /* الكلام عربي + أسماء التمارين بالإنجليزي: الجملة بتتقسم لقطع، كل قطعة بصوتها */
 function chunks(t){const o=[],re=/[A-Za-z](?:[A-Za-z'’\-\/ ]*[A-Za-z])?/g;let i=0,m;while((m=re.exec(t))){if(m.index>i)o.push({l:'ar',t:t.slice(i,m.index)});o.push({l:'en',t:m[0]});i=re.lastIndex}if(i<t.length)o.push({l:'ar',t:t.slice(i)});return o.filter(c=>/[\p{L}\p{N}]/u.test(c.t))}
 function speak1(c){return new Promise(r=>{const en=c.l=='en',v=en?VE:V,u=new SpeechSynthesisUtterance(c.t);u.lang=v?v.lang:(en?'en-US':'ar-EG');if(v)u.voice=v;u.rate=(G.rate||1)*(en?.95:1);u.pitch=pitchOf(v);let d=0;const f=()=>{if(!d){d=1;clearTimeout(k);r()}};u.onend=f;u.onerror=f;const k=setTimeout(f,4000+c.t.length*130);syn.speak(u)})}
-function say(t,show=1){return new Promise(async r=>{if(show)$('#say').textContent=t;const g=S.gen;S.sp++;clearTimeout(MT);au.volume=vol*.2;try{for(const c of chunks(t)){if(g!=S.gen)break;await speak1(c)}}catch(e){}S.sp--;S.se=Date.now();if(!S.sp){clearTimeout(MT);MT=setTimeout(()=>au.volume=vol,900)}r()})}
+function say(t,show=1){return new Promise(async r=>{if(show)$('#say').textContent=t;const g=S.gen;S.sp++;clearTimeout(MT);au.volume=vol*.2;applyRate();try{for(const c of chunks(t)){if(g!=S.gen)break;await speak1(c)}}catch(e){}S.sp--;S.se=Date.now();if(!S.sp){clearTimeout(MT);MT=setTimeout(()=>{au.volume=vol;applyRate()},900)}r()})}
 const gate=async()=>{while(S.pause&&!S.stop)await sleep(200)},ok=()=>!S.stop&&!S.skip;
 function num(n){const e=$('#num');e.textContent=n;e.classList.remove('p');void e.offsetWidth;e.classList.add('p')}
 const prog=f=>{const g=$('.fg');g.style.strokeDashoffset=283*(1-f);g.style.stroke='hsl('+(45+f*75)+',85%,58%)'};
@@ -260,7 +261,7 @@ function rp(){const e=document.createElement('i');e.className='rp';$('#stage').a
 const vib=n=>G.vb!==0&&navigator.vibrate&&navigator.vibrate(n);
 let AC;function beep(f=700,d=.05){if(G.sfx===0)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.stage,#goal');if(!b)return;vib(10);beep(520,.04);if(b.tagName=='BUTTON'){const r=b.getBoundingClientRect(),z=Math.max(r.width,r.height)*2,i=document.createElement('span');i.className='rpl';i.style.cssText='left:'+(e.clientX-r.left)+'px;top:'+(e.clientY-r.top)+'px;width:'+z+'px;height:'+z+'px';b.append(i);setTimeout(()=>i.remove(),600)}});
-const au=new Audio();let PL=[],ALLF=[],MK=G.mk||'موسيقى',pi=0,vol=G.mv??.5,MT;au.volume=vol;
+const au=new Audio();const applyRate=()=>{au.defaultPlaybackRate=au.playbackRate=S.sp?1:(G.ps||1)};let PL=[],ALLF=[],MK=G.mk||'موسيقى',pi=0,vol=G.mv??.5,MT;au.volume=vol;
 const DBP=new Promise(r=>{try{const q=indexedDB.open('gymmusic',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 const dbq=async(mode,fn)=>{const d=await DBP;if(!d)return[];return new Promise(r=>{const q=fn(d.transaction('f',mode).objectStore('f'));q.onsuccess=()=>r(q.result);q.onerror=()=>r([])})};
 const BI={id:'b1',name:'001 - المنشاوي',builtin:1,url:'001.mp3'};
@@ -276,6 +277,7 @@ au.onended=()=>{if(pi+1>=PL.length){PL=[];loadPL().then(()=>playIdx(0))}else pla
 $('#mpick').onclick=()=>$('#mf').click();
 $('#mf').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs)await dbq('readwrite',s=>s.add({name:f.name,blob:f,kind:MK}));await loadPL();if(!au.src)playIdx(0)};
 $('#mp').onclick=()=>au.paused?mPlay():au.pause();$('#mn').onclick=()=>playIdx(pi+1);
+document.querySelectorAll('#mr button').forEach(b=>{b.classList.toggle('on',+b.dataset.r==(G.ps||1));b.onclick=()=>{G.ps=+b.dataset.r;sv();applyRate();document.querySelectorAll('#mr button').forEach(x=>x.classList.toggle('on',x==b))}});applyRate();
 $('#mv').value=vol;$('#mv').oninput=e=>{vol=+e.target.value;au.volume=vol;G.mv=vol;sv()};
 $('#mk').value=MK;$('#mk').onchange=e=>{MK=e.target.value;G.mk=MK;sv();au.pause();au.removeAttribute('src');pi=0;PL=[];loadPL()};
 $('#msh').checked=G.shuf!==0;$('#msh').onchange=e=>{G.shuf=e.target.checked?1:0;sv();if(au.paused){PL=[];loadPL()}};
