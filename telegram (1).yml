@@ -1,0 +1,237 @@
+name: SOLyFit Telegram
+
+on:
+  schedule:
+    # الأوقات بتوقيت UTC. القاهرة = UTC+2 في الشتا و UTC+3 في الصيف.
+    # التشغيل كل يوم، لكن السكريبت نفسه هو اللي بيقرر يبعت ولا لأ.
+    - cron: '0 15 * * *'    # 5 م شتا / 6 م صيف: تمرين أو تذكير
+    - cron: '30 19 * * *'   # 9:30 م شتا / 10:30 م صيف: رسالة قبل النوم
+  workflow_dispatch:        # زر Run workflow للتجربة اليدوية
+    inputs:
+      mode:
+        description: 'نوع رسالة التجربة'
+        type: choice
+        default: test
+        options:
+          - test
+          - evening
+          - night
+
+permissions:
+  contents: write           # عشان يحفظ ملف bot-state.json
+
+concurrency:
+  group: solyfit-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run bot
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ github.event.inputs.mode }}
+        run: |
+          python3 - <<'PY'
+          import os, sys, json, re, datetime, urllib.request, urllib.parse, urllib.error
+          from zoneinfo import ZoneInfo
+
+          TOKEN = os.environ.get("BOT_TOKEN", "").strip()
+          CHAT = os.environ.get("CHAT_ID", "").strip()
+          MANUAL = os.environ.get("EVENT") == "workflow_dispatch"
+          FORCE = (os.environ.get("MODE") or "auto").strip()
+          if not TOKEN or not CHAT:
+              sys.exit("ناقص TELEGRAM_BOT_TOKEN أو TELEGRAM_CHAT_ID في Settings > Secrets and variables > Actions")
+
+          # ================= إعدادات تقدر تغيّرها =================
+          # الأيام: الاثنين=0 الثلاثاء=1 الأربعاء=2 الخميس=3 الجمعة=4 السبت=5 الأحد=6
+          WORKOUT = {5: "upper", 0: "lower", 2: "upper"}   # أيام الجيم حسب جدولك
+          NIGHT_DAYS = {1, 3}      # رسالة قبل النوم: الثلاثاء والخميس
+          NUDGE_AFTER = 2          # يبعتلك تذكير لو عدّى كذا يوم من غير تمرين
+          NUDGE_COOLDOWN = 3       # أقل مدة بين تذكيرين
+          NUDGE_UNTIL = 10         # بعد كذا يوم غياب يبطل تذكيرات (يفضل رسائل أيام الجيم بس)
+          # =========================================================
+
+          TIPS = [
+              "«نعمتان مغبون فيهما كثير من الناس: الصحة والفراغ» (البخاري). استغل صحتك النهارده.",
+              "«المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كل خير» (مسلم).",
+              "«إن لجسدك عليك حقًّا» (البخاري). نوم وأكل وراحة وحركة، كلهم من حق جسمك.",
+              "«ما ملأ آدمي وعاءً شرًّا من بطنه، بحسب ابن آدم لقيمات يقمن صلبه، فإن كان لا محالة فثلث لطعامه وثلث لشرابه وثلث لنفَسه» (الترمذي وابن ماجه). الاعتدال في الأكل أساس الصحة.",
+              "«تداووا عباد الله، فإن الله لم يضع داءً إلا وضع له دواءً» (أبو داود والترمذي). لو عندك شكوى متأخرش على الدكتور.",
+              "النبي ﷺ سابق عائشة رضي الله عنها فسبقته، ولما كبرت سابقها فسبقها وقال: «هذه بتلك السبقة» (أبو داود). الجري واللعب من السنة.",
+              "«لولا أن أشق على أمتي لأمرتهم بالسواك عند كل صلاة» (البخاري ومسلم). نضافة الفم من الصحة.",
+              "كان النبي ﷺ يكره النوم قبل العشاء والحديث بعدها (البخاري ومسلم). نوم بدري يساعدك تصحى نشيط وتقوم تصلي.",
+              "«في الحبة السوداء شفاء من كل داء إلا السام» (البخاري ومسلم)، والسام هو الموت. وخد بالأسباب، واسأل دكتورك لو عندك حساسية أو بتاخد علاج.",
+              "قال الله عن العسل: ﴿فِيهِ شِفَاءٌ لِلنَّاسِ﴾ (النحل ٦٩). ملعقة عسل بدل السكر حلوة، لكن باعتدال وخصوصاً لو عندك سكر.",
+              "«احرص على ما ينفعك واستعن بالله ولا تعجز» (مسلم). الاستمرارية أهم من الشدة.",
+              "🥗 قبل التمرين بساعة تقريباً: حاجة خفيفة زي موزة أو تمر مع زبادي. وبعده بروتين مع كارب، زي فراخ مشوية مع رز أو بيض مع عيش بلدي.",
+              "💧 اشرب مياه على فترات طول اليوم، ومتستناش لحد ما تعطش أوي.",
+              "🧘 ٥ دقايق إطالة بعد التمرين بتخفف الشد والإرهاق.",
+          ]
+          ADHKAR = [
+              "آية الكرسي: قال النبي ﷺ لمن قرأها إذا أوى إلى فراشه: «لن يزال عليك من الله حافظ، ولا يقربك شيطان حتى تصبح» (البخاري).",
+              "المعوذات: كان النبي ﷺ إذا أوى إلى فراشه جمع كفيه ونفث فيهما وقرأ: قل هو الله أحد، وقل أعوذ برب الفلق، وقل أعوذ برب الناس، ثم مسح بهما ما استطاع من جسده يبدأ برأسه ووجهه، ثلاث مرات (البخاري).",
+              "آخر سورة البقرة: «من قرأ بالآيتين من آخر سورة البقرة في ليلة كفتاه» (البخاري ومسلم). من «آمن الرسول» إلى آخر السورة.",
+              "«باسمك اللهم أموت وأحيا» (البخاري). ولما تصحى: «الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور».",
+              "التسبيح قبل النوم: سبحان الله ٣٣، والحمد لله ٣٣، والله أكبر ٣٤. قال النبي ﷺ لعلي وفاطمة رضي الله عنهما إنها خير لهما من خادم (البخاري ومسلم).",
+              "«اللهم قني عذابك يوم تبعث عبادك» (أبو داود والترمذي). كان النبي ﷺ يقولها ثلاث مرات واضعاً يده اليمنى تحت خده.",
+              "توضأ وضوءك للصلاة، ونم على شقك الأيمن، وقل: «اللهم أسلمت نفسي إليك، ووجهت وجهي إليك، وفوضت أمري إليك، وألجأت ظهري إليك، رغبة ورهبة إليك، لا ملجأ ولا منجا منك إلا إليك، آمنت بكتابك الذي أنزلت وبنبيك الذي أرسلت» (البخاري ومسلم).",
+          ]
+          QIYAM = [
+              "«عليكم بقيام الليل، فإنه دأب الصالحين قبلكم، وقربة إلى ربكم، ومكفرة للسيئات، ومنهاة عن الإثم، ومطردة للداء عن الجسد» (الترمذي وغيره).",
+              "«أفضل الصلاة بعد الفريضة صلاة الليل» (مسلم). حتى لو ركعتين قبل الفجر.",
+              "«صلاة الليل مثنى مثنى» (البخاري ومسلم). يعني ركعتين ركعتين، وتقدر تبدأ بركعتين بس.",
+              "«ينزل ربنا تبارك وتعالى كل ليلة إلى السماء الدنيا حين يبقى ثلث الليل الآخر، فيقول: من يدعوني فأستجيب له، من يسألني فأعطيه، من يستغفرني فأغفر له» (البخاري ومسلم).",
+          ]
+          WORKOUT_TXT = {
+              "upper": "💪 النهارده Upper Body: صدر وضهر وبعدين كتف وباي وتراي، مجموعتين لكل تمرين. التفاصيل في تطبيق المؤمن القوي.",
+              "lower": "🦵 النهارده Lower Body: رجل وحوض وسمانة وكور، مجموعتين لكل تمرين. التفاصيل في تطبيق المؤمن القوي.",
+              "free": "🏋️ افتح تطبيق المؤمن القوي وشوف جدول النهارده.",
+          }
+          KEYBOARD = json.dumps(
+              {"keyboard": [[{"text": "✅ تمرنت"}]], "resize_keyboard": True, "is_persistent": True},
+              ensure_ascii=False,
+          )
+
+
+          def api(method, **params):
+              data = urllib.parse.urlencode(params).encode()
+              req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/{method}", data=data)
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  return {"ok": False, "description": f"{e.code}: {e.read().decode('utf-8', 'replace')}"}
+              except Exception as e:
+                  return {"ok": False, "description": type(e).__name__}
+
+
+          def day(s):
+              return datetime.date.fromisoformat(s) if s else None
+
+
+          CAIRO = ZoneInfo("Africa/Cairo")
+          today = datetime.datetime.now(CAIRO).date()
+          wd = today.weekday()
+          utc_hour = datetime.datetime.now(datetime.timezone.utc).hour
+
+          STATE_FILE = "bot-state.json"
+          try:
+              with open(STATE_FILE, encoding="utf-8") as f:
+                  st = json.load(f)
+          except Exception:
+              st = {}
+          before = json.dumps(st, ensure_ascii=False, indent=1, sort_keys=True)
+          for k, v in {"offset": 0, "last_trained": None, "last_nudge": None, "last_sent": None,
+                       "tip_i": 0, "night_i": 0, "hints": 0}.items():
+              st.setdefault(k, v)
+
+          # ---- 1) اقرأ رسائلك: زرار ✅ تمرنت بيسجّل إنك اتمرنت ----
+          res = api("getUpdates", offset=st["offset"], timeout=0, allowed_updates=json.dumps(["message"]))
+          if res.get("ok"):
+              for u in res["result"]:
+                  st["offset"] = max(st["offset"], u["update_id"] + 1)
+                  m = u.get("message") or {}
+                  if str(m.get("chat", {}).get("id")) != CHAT:
+                      continue  # تجاهل أي حد غيرك
+                  if re.search(r"تمرنت|✅|خلصت", m.get("text") or ""):
+                      d = datetime.datetime.fromtimestamp(m["date"], CAIRO).date()
+                      if not day(st["last_trained"]) or d > day(st["last_trained"]):
+                          st["last_trained"] = d.isoformat()
+          else:
+              print("تعذر قراءة الرسائل:", res.get("description"))
+
+          last = day(st["last_trained"])
+          since = (today - last).days if last else None
+
+          # ---- 2) اختار نوع التشغيل ----
+          if FORCE in ("evening", "night", "test"):
+              mode = FORCE
+          else:
+              mode = "evening" if utc_hour < 17 else "night"
+
+
+          def workout_msg(kind):
+              chg = {"tip_i": st["tip_i"] + 1}
+              parts = ["مساء الخير 🌿", WORKOUT_TXT[kind]]
+              if since is not None and since >= NUDGE_AFTER:
+                  parts.append(f"بقالك {'يومين' if since == 2 else str(since) + ' أيام'} من غير تمرين، فحتى لو مش قادر تكمل البرنامج ابدأ بـ٣٠ ضغط بس.")
+                  chg["last_nudge"] = today.isoformat()
+              parts.append("🕌 " + TIPS[st["tip_i"] % len(TIPS)])
+              if st["hints"] < 3:
+                  parts.append("بعد ما تخلص دوس ✅ تمرنت تحت عشان أعرف.")
+                  chg["hints"] = st["hints"] + 1
+              return "\n\n".join(parts), chg
+
+
+          def nudge_msg():
+              n = "يومين" if since == 2 else f"{since} أيام"
+              return (f"🔔 بقالك {n} من غير تمرين.\n\n"
+                      "اتمرن النهارده ولو ٣٠ ضغط بس، الاستمرارية أهم من الشدة. "
+                      "«احرص على ما ينفعك واستعن بالله ولا تعجز» (مسلم).\n\n"
+                      "ولو تمرنت وانسيت، دوس ✅ تمرنت تحت."), {"last_nudge": today.isoformat()}
+
+
+          def night_msg():
+              i = st["night_i"]
+              return ("🌙 قبل ما تنام\n\n" + ADHKAR[i % len(ADHKAR)] +
+                      "\n\n🕌 قيام الليل: " + QIYAM[i % len(QIYAM)] +
+                      "\n\nتصبح على خير 🤍"), {"night_i": i + 1}
+
+
+          msg, chg = None, {}
+          already = st["last_sent"] == today.isoformat() and not MANUAL
+          if mode == "test":
+              msg = "🧪 تجربة: البوت شغال. دوس ✅ تمرنت تحت وهيتسجل في أقرب تشغيل."
+          elif already:
+              print("اتبعتلك رسالة النهارده، مفيش رسالة تانية.")
+          elif mode == "evening":
+              if since == 0 and not MANUAL:
+                  print("اتمرنت النهارده، مفيش داعي لإزعاجك.")
+              elif wd in WORKOUT or MANUAL:
+                  msg, chg = workout_msg(WORKOUT.get(wd, "free"))
+              elif (since is not None and NUDGE_AFTER <= since <= NUDGE_UNTIL
+                    and (not st["last_nudge"] or (today - day(st["last_nudge"])).days >= NUDGE_COOLDOWN)):
+                  msg, chg = nudge_msg()
+          elif mode == "night":
+              if wd in NIGHT_DAYS or MANUAL:
+                  msg, chg = night_msg()
+
+          # ---- 3) ابعت ----
+          failed = None
+          if msg:
+              r = api("sendMessage", chat_id=CHAT, text=msg, reply_markup=KEYBOARD)
+              if r.get("ok"):
+                  print("تم الإرسال ✅")
+                  if not MANUAL:
+                      st.update(chg)
+                      st["last_sent"] = today.isoformat()
+              else:
+                  failed = r.get("description")
+          else:
+              print("مفيش رسالة مطلوبة دلوقتي.")
+
+          # ---- 4) احفظ الحالة (الـ workflow بيعمل commit لو اتغيّرت) ----
+          after = json.dumps(st, ensure_ascii=False, indent=1, sort_keys=True)
+          if after != before:
+              with open(STATE_FILE, "w", encoding="utf-8") as f:
+                  f.write(after + "\n")
+          if failed:
+              sys.exit(f"Telegram رفض الرسالة: {failed}\nتأكد إنك دوست Start في البوت وإن التوكن والـ Chat ID صح.")
+          PY
+
+      - name: Save state
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain bot-state.json)" ]; then
+            git config user.name "solyfit-bot"
+            git config user.email "solyfit-bot@users.noreply.github.com"
+            git add bot-state.json
+            git commit -m "bot state"
+            git push || (git pull --rebase && git push)
+          fi
