@@ -1,0 +1,104 @@
+name: SOLyFit Telegram
+
+on:
+  schedule:
+    # السبت والاثنين والأربعاء الساعة 15:00 UTC
+    # = 5 مساءً بتوقيت القاهرة في الشتا، و6 مساءً في الصيف
+    # لو عايز تغيّر الوقت غيّر الرقم 15 (الساعة بتوقيت UTC)
+    - cron: '0 15 * * 6,1,3'
+  workflow_dispatch:   # زر "Run workflow" للتجربة اليدوية
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Telegram message
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 - <<'PY'
+          import os, sys, json, datetime, urllib.request, urllib.parse, urllib.error
+          from zoneinfo import ZoneInfo
+
+          token = os.environ.get("BOT_TOKEN", "").strip()
+          chat = os.environ.get("CHAT_ID", "").strip()
+          if not token or not chat:
+              sys.exit("ناقص TELEGRAM_BOT_TOKEN أو TELEGRAM_CHAT_ID في Settings > Secrets and variables > Actions")
+
+          now = datetime.datetime.now(ZoneInfo("Africa/Cairo"))
+          wd = now.weekday()  # الاثنين=0 ... الأحد=6
+          week = now.isocalendar()[1]
+
+          # ---- التمرين حسب جدولك: السبت Upper / الاثنين Lower / الأربعاء Upper ----
+          UPPER = (
+              "💪 تمرين النهارده: Upper Body\n"
+              "• صدر + ضهر: Incline Dumbbell Press + Lat Pulldown، وبعدها Flat Dumbbell Press + Seated Cable Row، وبعدها Low to High Cable Fly + Single Arm Cable Pulldown\n"
+              "• كتف + باي + تراي: Dumbbell Lateral Raise، وبعدها Incline Dumbbell Curl + Rope Triceps Pushdown، وبعدها Hammer Curl + Overhead Triceps Extension\n"
+              "مجموعتين لكل تمرين، والتسخين على أول تمرين بس."
+          )
+          LOWER = (
+              "🦵 تمرين النهارده: Lower Body\n"
+              "Goblet Squat، Romanian Deadlift، Dumbbell Hip Thrust، Reverse Lunges، Standing Calf Raises، Dead Bug\n"
+              "مجموعتين لكل تمرين."
+          )
+          GENERIC = (
+              "🏋️ افتح تطبيق المؤمن القوي وشوف جدول النهارده. "
+              "لو النهارده راحة، مشي خفيف ١٥ دقيقة حلو."
+          )
+          PLAN = {5: (0, UPPER), 0: (1, LOWER), 2: (2, UPPER)}  # يوم: (رقم الإرسال في الأسبوع، التمرين)
+          slot, workout = PLAN.get(wd, (3, GENERIC))
+
+          FOOD = [
+              "قبل التمرين بساعة تقريباً: حاجة خفيفة زي موزة أو تمر مع زبادي. بلاش تتمرن على معدة مليانة أوي.",
+              "بعد التمرين: بروتين مع كارب، زي فراخ مشوية مع رز، أو بيض مع عيش بلدي.",
+              "الفول والعدس مصدر بروتين ممتاز ورخيص، خليهم جزء من وجباتك.",
+              "خلّي المية مشروبك الأساسي، وقلل المشروبات الغازية والعصاير المحلاة.",
+              "حاول يكون في سلطة أو خضار في الغدا كل يوم.",
+              "الزبادي والجبنة القريش والبيض اختيارات سهلة للبروتين في الفطار أو السناكس.",
+              "الفاكهة سناك حلو بدل الحلويات: تفاحة أو برتقانة أو جوافة.",
+              "الأكل المحمّر قبل التمرين بيتقّل على المعدة، فضّل الشوي والسلق.",
+              "كل كفاية عشان تلاقي طاقة للتمرين، ووزّع أكلك على وجبات منتظمة.",
+          ]
+          HEALTH = [
+              "اشرب مياه على فترات طول اليوم، مش مرة واحدة.",
+              "النوم حوالي ٧ ساعات بيفرق في التعافي والنتيجة.",
+              "اتمشى ١٠ لـ ١٥ دقيقة بعد الأكل، حلوة للهضم والنشاط.",
+              "اعمل إطالة خفيفة بعد التمرين، ٥ دقايق كفاية.",
+              "لو حسيت بألم حاد أو دوخة، وقّف التمرين واستشر دكتور.",
+              "لو شغلك قدام شاشة، قوم وتحرك كل ساعة.",
+              "الاستمرار أهم من الشدة، حتى تمرين خفيف بيحسب.",
+              "المؤمن القوي خير وأحب إلى الله من المؤمن الضعيف، وفي كل خير.",
+              "احرص على ما ينفعك واستعن بالله ولا تعجز.",
+          ]
+
+          n = week * 3 + slot
+          food = FOOD[n % len(FOOD)]
+          health = HEALTH[(n * 2 + 1) % len(HEALTH)]
+          greet = "صباح الخير" if now.hour < 12 else "مساء الخير"
+
+          text = (
+              f"{greet} 🌿\n\n"
+              f"{workout}\n\n"
+              f"🥗 أكل: {food}\n\n"
+              f"❤️ صحة: {health}\n\n"
+              "— SOLyFit"
+          )
+
+          data = urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
+          req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=data)
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  res = json.load(r)
+          except urllib.error.HTTPError as e:
+              body = e.read().decode("utf-8", "replace")
+              sys.exit(f"Telegram رفض الرسالة ({e.code}): {body}\nتأكد إنك دوست Start في البوت وإن الـ Chat ID والتوكن صح.")
+          except Exception as e:
+              sys.exit(f"مشكلة في الاتصال: {type(e).__name__}")
+
+          if not res.get("ok"):
+              sys.exit(f"Telegram: {res.get('description')}")
+          print("تم الإرسال ✅")
+          PY
