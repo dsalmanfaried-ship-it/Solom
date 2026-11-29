@@ -94,7 +94,7 @@ jobs:
               "free": "🏋️ افتح تطبيق المؤمن القوي وشوف جدول النهارده.",
           }
           KEYBOARD = json.dumps(
-              {"keyboard": [[{"text": "✅ تمرنت"}]], "resize_keyboard": True, "is_persistent": True},
+              {"keyboard": [[{"text": "✅ تمرنت"}, {"text": "📚 مذاكرة"}]], "resize_keyboard": True, "is_persistent": True},
               ensure_ascii=False,
           )
 
@@ -128,8 +128,10 @@ jobs:
               st = {}
           before = json.dumps(st, ensure_ascii=False, indent=1, sort_keys=True)
           for k, v in {"offset": 0, "last_trained": None, "last_nudge": None, "last_sent": None,
-                       "tip_i": 0, "night_i": 0, "hints": 0}.items():
+                       "tip_i": 0, "night_i": 0, "hints": 0, "study": None}.items():
               st.setdefault(k, v)
+
+          study_new = False
 
           # ---- 1) اقرأ رسائلك: زرار ✅ تمرنت بيسجّل إنك اتمرنت ----
           res = api("getUpdates", offset=st["offset"], timeout=0, allowed_updates=json.dumps(["message"]))
@@ -139,6 +141,10 @@ jobs:
                   m = u.get("message") or {}
                   if str(m.get("chat", {}).get("id")) != CHAT:
                       continue  # تجاهل أي حد غيرك
+                  if re.search(r"مذاكر|📚|ذاكر", m.get("text") or ""):
+                      st["study"] = datetime.datetime.fromtimestamp(m["date"], CAIRO).date().isoformat()
+                      study_new = True
+                      continue
                   if re.search(r"تمرنت|✅|خلصت", m.get("text") or ""):
                       d = datetime.datetime.fromtimestamp(m["date"], CAIRO).date()
                       if not day(st["last_trained"]) or d > day(st["last_trained"]):
@@ -160,9 +166,10 @@ jobs:
               chg = {"tip_i": st["tip_i"] + 1}
               parts = ["مساء الخير 🌿", WORKOUT_TXT[kind]]
               if since is not None and since >= NUDGE_AFTER:
-                  parts.append(f"بقالك {'يومين' if since == 2 else str(since) + ' أيام'} من غير تمرين، فحتى لو مش قادر تكمل البرنامج ابدأ بـ٣٠ ضغط بس.")
+                  parts.append(f"بقالك {'يومين' if since == 2 else str(since) + ' أيام'} من غير تمرين، فحتى لو مش قادر تكمل البرنامج ابدأ بـ٣٠ ضغط بس أو ١٠ دقايق في البيت.")
                   chg["last_nudge"] = today.isoformat()
               parts.append("🕌 " + TIPS[st["tip_i"] % len(TIPS)])
+              parts.append("🤲 «اللهم إني أعوذ بك من العجز والكسل» (البخاري)")
               if st["hints"] < 3:
                   parts.append("بعد ما تخلص دوس ✅ تمرنت تحت عشان أعرف.")
                   chg["hints"] = st["hints"] + 1
@@ -174,7 +181,7 @@ jobs:
               return (f"🔔 بقالك {n} من غير تمرين.\n\n"
                       "اتمرن النهارده ولو ٣٠ ضغط بس، الاستمرارية أهم من الشدة. "
                       "«احرص على ما ينفعك واستعن بالله ولا تعجز» (مسلم).\n\n"
-                      "ولو تمرنت وانسيت، دوس ✅ تمرنت تحت."), {"last_nudge": today.isoformat()}
+                      "ولو تمرنت وانسيت، دوس ✅ تمرنت تحت.\n\n🤲 «اللهم إني أعوذ بك من العجز والكسل» (البخاري)"), {"last_nudge": today.isoformat()}
 
 
           def night_msg():
@@ -186,8 +193,13 @@ jobs:
 
           msg, chg = None, {}
           already = st["last_sent"] == today.isoformat() and not MANUAL
-          if mode == "test":
+          studying = st.get("study") == today.isoformat()
+          if study_new:
+              msg = "📚 تمام، ألغيت كل التذكيرات النهارده والمذاكرة هي الأولوية، وربنا يوفقك. في بريك المذاكرة اعمل ١٠ ضغط بس 💪"
+          elif mode == "test":
               msg = "🧪 تجربة: البوت شغال. دوس ✅ تمرنت تحت وهيتسجل في أقرب تشغيل."
+          elif studying and not MANUAL:
+              print("يوم مذاكرة، مفيش تذكيرات.")
           elif already:
               print("اتبعتلك رسالة النهارده، مفيش رسالة تانية.")
           elif mode == "evening":
