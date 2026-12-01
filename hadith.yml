@@ -1,0 +1,22 @@
+name: Health hadith to Telegram
+on:
+  schedule:
+    - cron: '0 5 * * *' # 7 الصبح بتوقيت القاهرة شتاءً (8 صيفًا). الإرسال الفعلي كل HADITH_EVERY_DAYS يوم
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hadith
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/send_hadith.py
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+          EVERY_DAYS: ${{ vars.HADITH_EVERY_DAYS || '2' }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
