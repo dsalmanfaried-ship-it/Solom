@@ -87,9 +87,9 @@ nav span{display:block;font-size:1.3rem}
 <button id="main">ابدأ التمرين</button>
 <div class="row"><button id="sk">⏭ التالي</button><button id="mic">🎤 أوامر صوتية</button><button id="en">⏹ إنهاء</button></div>
 <div class="row"><button class="lv" data-l="سهل">سهل</button><button class="lv act" data-l="متوسط">متوسط</button><button class="lv" data-l="قوي">قوي</button></div>
-<div class="card" id="mus"><h2>🎵 موسيقى التمرين</h2>
-<select id="mk"><option>موسيقى</option><option>محاضرات</option><option>قرآن وأذكار</option><option>تحفيز</option></select>
-<div class="row"><button class="gold" id="mpick">➕ اختار أغاني</button><button id="mp">▶</button><button id="mn">⏭</button></div>
+<div class="card" id="mus"><h2>🎵 أناشيد التمرين</h2>
+<select id="mk"><option value="موسيقى">أناشيد إسلامية</option><option>محاضرات</option><option>قرآن وأذكار</option><option>تحفيز</option></select>
+<div class="row"><button class="gold" id="mpick">➕ اختار أناشيد</button><button id="mp">▶</button><button id="mn">⏭</button></div>
 <input id="mf" type="file" accept="audio/*" multiple hidden>
 <div class="row" id="mr" style="margin-bottom:6px"><button data-r="1">1x</button><button data-r="1.5">1.5x</button><button data-r="2">2x</button></div>
 <input id="mv" type="range" min="0" max="1" step=".05" style="margin:10px 0">
@@ -139,9 +139,10 @@ nav span{display:block;font-size:1.3rem}
 <button id="tgh" style="margin-top:4px">🌿 ابعت حديث دلوقتي</button>
 <p id="tgm" style="min-height:1.4em;margin:6px 0"></p>
 <small>1) في تيليجرام كلّم @BotFather واعمل بوت واخد التوكن. 2) ابعت للبوت أي رسالة (Start). 3) اضغط «هات الـ Chat ID» ثم «إرسال تجربة». التوكن بيتحفظ على موبايلك بس ومش داخل في النسخة الاحتياطية. الإشعارات بتتبعت وانت فاتح التطبيق وفيه إنترنت.</small></div>
-<div class="card"><h2>💾 بياناتك</h2><p><small>بياناتك محفوظة على موبايلك بس، خد نسخة احتياطية كل فترة (الأغاني مش داخلة فيها).</small></p>
+<div class="card"><h2>💾 بياناتك</h2><p><small>بياناتك محفوظة على موبايلك بس، خد نسخة احتياطية كل فترة (الأغاني مش داخلة فيها، والقرآن والتحفيز ليهم نسخة لوحدهم تحت).</small></p>
 <div class="row" style="margin-top:8px"><button class="gold" id="cex">تصدير نسخة</button><button id="cim">استيراد</button><button id="crs">مسح الكل</button></div>
-<input id="cimf" type="file" accept="application/json,.json" hidden></div>
+<input id="cimf" type="file" accept="application/json,.json" hidden>
+<div class="row" style="margin-top:8px"><button id="cxa">🕌 تصدير القرآن والتحفيز</button><button id="cia">استيراد صوتيات</button></div><input id="ciaf" type="file" accept="application/json,.json" hidden></div>
 <div class="card"><small>التطبيق بيشتغل أوفلاين بعد أول فتح بالإنترنت. أوامر المايك بس هي اللي محتاجة إنترنت.</small><br><small id="stg"></small></div>
 </section>
 <section class="tab" id="t4" hidden>
@@ -241,10 +242,10 @@ const N=t=>t.replace(/[\u064B-\u065F]/g,'').replace(/[أإآ]/g,'ا').replace(/�
 let UT;const DKV=[.35,.2,.08],HLD=[700,1200,2000],dkl=()=>G.dks??1;
 function userTalk(){if(G.dk===0)return;S.us=1;clearTimeout(MT);clearTimeout(UT);au.volume=vol*DKV[dkl()];applyRate();UT=setTimeout(userQuiet,HLD[dkl()])}
 function userQuiet(){clearTimeout(UT);S.us=0;if(!S.sp){clearTimeout(MT);MT=setTimeout(()=>{if(!S.sp&&!S.us){au.volume=vol;applyRate()}},250)}}
-const KN=/سجل|وقف|استني|بوز|كمل|تخطي|عدي|خلصت|خلاص|كفايه|انهي|اقفل|ابدا|يلا|upper|lower|home|office|ابر|اوبر|لور|لوار|علوي|سفلي|هوم|مكتب|جدول|برنامج|كرر|ازاي|زود|جاهز|موسيقي|اغاني|مساعد|الغي|ساعدني|حديث|نصيحه|stop|next|done|skip/i;
+const KN=/سجل|وقف|استني|بوز|كمل|تخطي|عدي|خلصت|خلاص|كفايه|انهي|اقفل|ابدا|يلا|upper|lower|home|office|ابر|اوبر|لور|لوار|علوي|سفلي|هوم|مكتب|جدول|برنامج|كرر|ازاي|زود|جاهز|موسيقي|اغاني|اناشيد|مساعد|الغي|ساعدني|حديث|نصيحه|stop|next|done|skip/i;
 const pickAlt=a=>{a=[].concat(a);return a.find(x=>KN.test(N(x)))||a[0]||''};
 function cmd(alts){let t=N(pickAlt(alts));const sw=/وقف|استني|بوز|stop|pause/i,busy=S.sp>0||Date.now()-S.se<1200;
-if(!VA.on&&busy&&(S.prog?!sw.test(t):!S.run))return;$('#heard').textContent='🎤 '+t;if(VA.on){vaHear(t);return}if(S.prog)return progIn(t);if(/موسيقي|اغاني|اغنيه/.test(t)){/وقف|اقفل|اطفي/.test(t)?au.pause():/تانيه|بعده|التاليه/.test(t)?playIdx(pi+1):mPlay();return}
+if(!VA.on&&busy&&(S.prog?!sw.test(t):!S.run))return;$('#heard').textContent='🎤 '+t;if(VA.on){vaHear(t);return}if(S.prog)return progIn(t);if(/موسيقي|اغاني|اغنيه|اناشيد|نشيد/.test(t)){/وقف|اقفل|اطفي/.test(t)?au.pause():/تانيه|بعده|التاليه/.test(t)?playIdx(pi+1):mPlay();return}
 if(S.run){if(/وقف|استني|بوز/.test(t))P(1);else if(S.pause&&/كمل/.test(t))P(0);
 else if(/تخطي|عدي|اللي بعده/.test(t)){S.skip=1;P(0);cancelSpeech()}
 else if(/خلصت|اقفل|كفايه|انهي/.test(t)){S.stop=1;P(0);cancelSpeech()}return}
@@ -376,6 +377,17 @@ $('#cex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObje
 $('#cim').onclick=()=>$('#cimf').click();
 $('#cimf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.days))throw 0;Object.assign(G,j);sv();location.reload()}catch(x){say('الملف ده مش نسخة احتياطية صحيحة')}};
 $('#crs').onclick=()=>{if(confirm('هتمسح كل التسجيلات والسلسلة. متأكد؟')){localStorage.removeItem(K);location.reload()}};
+/* نسخة صوتيات القرآن والتحفيز */
+const BKK=['قرآن وأذكار','تحفيز'],rd64=b=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(b)});
+$('#cxa').onclick=async()=>{const fs=(await dbq('readonly',s=>s.getAll())).filter(f=>BKK.includes(f.kind));if(!fs.length)return flt('مفيش قرآن ولا تحفيز متضاف');
+flt('...بيتجهز');let o=new Blob(['{"audio":1,"files":[']);
+for(let i=0;i<fs.length;i++)o=new Blob([o,(i?',':'')+JSON.stringify({n:fs[i].name,k:fs[i].kind,d:await rd64(fs[i].blob)})]);
+o=new Blob([o,']}'],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(o);a.download='gym-audio-'+D()+'.json';a.click();flt('✅ '+fs.length+' ملف')};
+$('#cia').onclick=()=>$('#ciaf').click();
+$('#ciaf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j.audio||!Array.isArray(j.files))throw 0;
+const have=(await dbq('readonly',s=>s.getAll())).map(x=>x.kind+'|'+x.name);let n=0;
+for(const x of j.files){if(!BKK.includes(x.k)||have.includes(x.k+'|'+x.n))continue;const bl=await(await fetch(x.d)).blob();await dbq('readwrite',s=>s.add({name:x.n,blob:bl,kind:x.k}));n++}
+await loadPL();flt('✅ '+n+' ملف اتضاف')}catch(x){flt('❌ الملف ده مش نسخة صوتيات صحيحة')}};
 let DP;const stand=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;$('#inst').hidden=false});
 addEventListener('appinstalled',()=>$('#inst').hidden=true);
