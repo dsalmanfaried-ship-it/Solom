@@ -7,7 +7,7 @@ if not os.environ.get('FORCE') and days%every:
     print('مش يوم الإرسال');sys.exit(0)
 items=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','hadith.json'),encoding='utf-8'))
 h=items[(days//every)%len(items)]
-text='🌿 من الصحة النبوية\n\n'+h['t']+'\n\n📚 '+h['s']+('\n⚠️ '+h['n'] if h.get('n') else '')
+text=('📖 من القرآن الكريم' if h['s'].startswith('سورة') else '🌿 من الصحة النبوية')+'\n\n'+h['t']+'\n\n📚 '+h['s']+('\n⚠️ '+h['n'] if h.get('n') else '')
 api=os.environ.get('TG_API','https://api.telegram.org')
 data=urllib.parse.urlencode({'chat_id':chat,'text':text}).encode()
 for i in range(4):
